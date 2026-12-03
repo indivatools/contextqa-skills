@@ -1,28 +1,22 @@
 # Install prompt
 
-Paste this into any coding agent — Claude Code, Codex, Cursor, Antigravity,
-Claude Desktop, and the rest. It is the whole install.
+Paste this one line into any coding agent: Claude Code, Codex, Cursor, VS Code, Antigravity, Gemini
+CLI and the rest.
 
----
+```text
+Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and sign me in.
+```
 
-> Install the ContextQA skills. If you're in Claude Code, run
-> `claude plugin marketplace add indivatools/contextqa-skills`, then
-> `claude plugin install contextqa@contextqa` — that installs all thirteen skills
-> and wires up the hosted ContextQA MCP server in one step. If you're in another
-> agent, run `npx skills add indivatools/contextqa-skills` and select your agent,
-> then point your MCP client at `https://mcp.contextqa.com/mcp` (setup per client:
-> https://mcp.contextqa.com/docs). Use one installation method. The first MCP tool
-> call opens a browser to sign in — keep the redirect tab open until it finishes.
-> You can read the master skill directly at
-> https://github.com/indivatools/contextqa-skills/blob/main/skills/contextqa/SKILL.md
-> (raw:
-> https://raw.githubusercontent.com/indivatools/contextqa-skills/main/skills/contextqa/SKILL.md).
-> Then use the ContextQA skill when working on tests for this project, and run
-> `/cqa-init` once to confirm the connection and see what the tenant holds.
+The agent reads [`llms-install.md`](llms-install.md) and does the rest: it works out which agent it
+is, installs the plugin (all fifteen skills and the hosted MCP server) or the skills and the server
+the way that agent supports, opens the ContextQA sign-in in your browser, checks the connection with a
+read-only call and `/cqa-init`, and tells you what to try first. Running it again updates an existing
+install. It never asks for a password or token in the chat.
 
----
+In Claude Desktop, claude.ai and ChatGPT, which can't run commands, the agent walks you through adding
+the custom connector instead.
 
-## Shorter variants
+## By hand
 
 **Claude Code, one line each:**
 
@@ -34,7 +28,7 @@ claude plugin install contextqa@contextqa
 **Any other agent:**
 
 ```bash
-npx skills add indivatools/contextqa-skills          # all thirteen
+npx skills add indivatools/contextqa-skills          # all fifteen
 npx skills add indivatools/contextqa-skills -g       # globally, all agents
 npx skills add indivatools/contextqa-skills -a codex # to one agent
 npx skills add indivatools/contextqa-skills --skill contextqa   # master only

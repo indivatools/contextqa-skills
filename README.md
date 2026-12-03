@@ -1,6 +1,6 @@
 # ContextQA Agent Skills
 
-Thirteen agent skills that drive the [ContextQA](https://contextqa.com) MCP from
+Fifteen agent skills that drive the [ContextQA](https://contextqa.com) MCP from
 any compatible coding agent — Claude Code, Codex CLI, Cursor, Antigravity,
 Claude Desktop, and the rest.
 
@@ -12,17 +12,38 @@ multi-repo), so they don't plan work a Ship org cannot do.
 
 ## Install
 
-One paste-able prompt for any agent is in [`INSTALL.md`](INSTALL.md). The short
-forms:
+Paste this one line into your coding agent:
+
+```text
+Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and sign me in.
+```
+
+It installs the skills and the hosted MCP server the right way for that agent, opens the sign-in in
+your browser and checks the connection ([what it does](INSTALL.md)). The short forms, by hand:
 
 ```bash
 # Claude Code — skills + the hosted MCP server, in one install
 claude plugin marketplace add indivatools/contextqa-skills
 claude plugin install contextqa@contextqa
 
+# Codex — skills + the hosted MCP server
+codex plugin marketplace add indivatools/contextqa-skills
+codex plugin add contextqa@contextqa
+codex mcp login contextqa   # the CLI install does not ask you to sign in
+
 # Any other agent — skills via the open Agent Skills format (skills.sh)
 npx skills add indivatools/contextqa-skills
 ```
+
+Cursor and VS Code (Copilot) install the same folder as an
+[Agent Plugin](https://agent-plugins.org): in Cursor, a team admin imports this
+repo under **Dashboard → Plugins & MCPs → Team Marketplaces**; in VS Code, turn on
+`chat.plugins.enabled` and add this repo under **Chat: Open Customizations →
+Plugins → Configure Marketplaces**.
+
+Codex and VS Code read the root `plugin.json` and `mcp.json`; Claude Code, Cursor
+and Factory read `.claude-plugin/`, `.cursor-plugin/` and `.factory-plugin/` with
+`.mcp.json`. Keep them in sync.
 
 Then point your MCP client at **`https://mcp.contextqa.com/mcp`** if the plugin
 didn't do it for you ([per-client setup](https://mcp.contextqa.com/docs)). The
@@ -58,6 +79,8 @@ Run `/cqa-init` once to confirm everything is wired.
 | **`cqa-debug`** | One failing case or bug ticket: gather telemetry in parallel, separate a product bug from a broken test, fix, verify, report. Capped at 3 attempts. |
 | **`cqa-impact`** | A ticket, PR or branch: which existing cases are affected, which coverage is missing. Layers the model's own case-step matcher and caller graph on top of `analyze_impact`, and owns the enrolled-repo PR pipeline end to end. |
 | **`cqa-bug-hunter`** | Find as many bugs as possible in a deployed UI — recon, adversarial hypothesis matrix, generate at scale, execute, triage by severity. Built for breadth. |
+| **`cqa-ship-bug`** | One bug ticket end to end: reproduce, fix, verify on the ticket (before the PR when the app runs from your working copy), open the PR, run the tests it affects, then stop for a person to merge. |
+| **`cqa-verify-fix`** | After a fix is live: move the ticket into a re-validation status and report ContextQA's FIXED / NOT_FIXED verdict. |
 
 **Connecting things.**
 

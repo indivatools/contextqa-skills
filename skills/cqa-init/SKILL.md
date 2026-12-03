@@ -23,7 +23,7 @@ hosted server is **`https://mcp.contextqa.com/mcp`**; setup docs are at
 | Agent | Where it goes |
 |---|---|
 | Claude Code | `claude mcp add --transport http contextqa https://mcp.contextqa.com/mcp` |
-| Codex CLI | `~/.codex/mcp_config.json` → `mcpServers.contextqa` |
+| Codex CLI | `codex mcp add contextqa --url https://mcp.contextqa.com/mcp` (saved in `~/.codex/config.toml`) |
 | Cursor | `~/.cursor/mcp.json` (or **Settings → Tools & MCP → New MCP Server**) |
 | Antigravity | `~/.gemini/antigravity/mcp_config.json` |
 | Claude Desktop | **Settings → Connectors → Add custom connector** |

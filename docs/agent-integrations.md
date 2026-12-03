@@ -8,7 +8,7 @@ Open Customize → MCPs → New MCP. Name it ContextQA, select HTTP, enter the e
 
 ## Cursor
 
-This repository includes `.cursor-plugin/plugin.json`, thirteen skills and the hosted MCP declaration in `.mcp.json`. For direct MCP setup, add the following to `.cursor/mcp.json`, preserving any existing servers:
+This repository includes `.cursor-plugin/plugin.json`, fifteen skills and the hosted MCP declaration in `.mcp.json`. For direct MCP setup, add the following to `.cursor/mcp.json`, preserving any existing servers:
 
 ```json
 {"mcpServers":{"contextqa":{"url":"https://mcp.contextqa.com/mcp"}}}
