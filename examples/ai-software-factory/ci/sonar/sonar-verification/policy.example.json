@@ -1,0 +1,20 @@
+{
+  "repo": "example/run-results",
+  "project": "example_run_results",
+  "sonar_host": "sonarcloud.io",
+  "check_name": "SonarCloud Code Analysis",
+  "app_id": 9001,
+  "ship_app_id": 9002,
+  "ship_check_name": "ContextQA impact",
+  "environment_id": 12,
+  "findings": {
+    "example-finding": {
+      "component": "example_run_results:src/run_results.py",
+      "rule": "python:S3776",
+      "criteria": {
+        "RR-01 Stop on first failure and display the remaining steps as unexecuted": [101],
+        "RR-02 Display every successful step when all five execute": [102]
+      }
+    }
+  }
+}
