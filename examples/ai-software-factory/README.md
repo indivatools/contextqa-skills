@@ -11,6 +11,14 @@ so you can run the same loop on your own app.
 | 3 | [Keep Your Tests in Sync with Every Pull Request](https://youtu.be/_digr2k99iI) | [GitHub connection, PR impact setup, prompts](03-tests-in-sync-every-pr/) |
 | 4 | [AI Pull Request Review](https://youtu.be/kzq8G4DtBU8) | [Review prompt and a sample review](04-ai-pr-review/) |
 
+## Tool tutorials
+
+The same verification loop, inside the tools you already use.
+
+| Tool | Tutorial | Status |
+|---|---|---|
+| Sonar | [Connect a Sonar finding to the behavior a fix must preserve](ci/sonar/) | Synthetic example, runs offline |
+
 Every video uses the ContextQA MCP server from a coding agent (Claude Code in the videos). Install it once:
 
 ```bash
