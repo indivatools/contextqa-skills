@@ -1,0 +1,13 @@
+interface:
+  display_name: "Run ContextQA tests on the build"
+  short_description: "Run, read evidence, fix the app, capped rounds"
+  default_prompt: "Run this item's ContextQA tests on my build."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"

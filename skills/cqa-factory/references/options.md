@@ -1,0 +1,79 @@
+# Factory options: `.contextqa/factory.json`
+
+One file per repo. `cqa-factory-setup` writes it after asking the user. Every factory skill reads
+it. It holds no secrets: no passwords, tokens or keys. Commit it to share it with the team, or keep
+it local by adding it to `.git/info/exclude`.
+
+A full example is in [../assets/factory.example.json](../assets/factory.example.json).
+
+## Keys
+
+| Key | Values | Default | What it does |
+|---|---|---|---|
+| `version` | `1` | `1` | Format version |
+| `mcp_server` | server name | `contextqa` | The ContextQA MCP server to use. Never mix servers |
+| `workspace` | workspace name | asked | Confirmed at setup. The factory stops if the current workspace differs |
+| `environment.name` | ContextQA environment name | asked | Where ContextQA runs the tests |
+| `environment.app_url_from` | `tunnel`, `preview`, `fixed` | asked | How that environment reaches the code under test (see below) |
+| `environment.preview_url` | URL pattern with `{branch}` or `{pr}` | none | Only for `preview`: where each branch is deployed |
+| `environment.auth_profile_id` | auth profile id, or `null` | found at setup | Tests start signed in by restoring this profile's saved session (about 10 s) instead of an AI-agent login (2 to 2.5 min per case). See below |
+| `environment.sign_in_case_id` | test case id, or `null` | found at setup | The profile's sign-in case ("Sign in to <host>", tag `auth-agent`). It becomes the first prerequisite of every kept test |
+| `tracker.kind` | `linear`, `jira`, `clickup`, `none` | asked | Where tickets live |
+| `tracker.revalidation_status` | a ticket status | from ContextQA settings | The status that makes ContextQA re-check a fixed bug |
+| `git.base_branch` | branch | the repo default | Branches start here; PRs target it |
+| `git.branch_prefix` | text | `factory/` | Prefix for new branches |
+| `git.push` | `true`, `false` | `false` | May the agent push branches |
+| `git.open_pr` | `true`, `false` | `false` | May the agent open PRs (needs `git.push`) |
+| `git.author` | `null`, or `{"name": "...", "email": "..."}` | `null` | Who the factory's commits are by. `null` = the repo's own git identity. A neutral name and email (for example a bot or `noreply` address) are passed per commit; the repo's git config is not changed |
+| `steps.spec` | `true`, `false` | `true` | Write acceptance criteria from the request |
+| `steps.tests` | `true`, `false` | `true` | Ask ContextQA for tests from the spec |
+| `steps.build` | `true`, `false` | `true` | Let the agent write the change |
+| `steps.run` | `true`, `false` | `true` | Run the item's tests on the build |
+| `steps.bug_repro` | `true`, `false` | `true` | Reproduce bugs with ContextQA before fixing |
+| `steps.verify` | `true`, `false` | `true` | Re-check fixed bugs |
+| `steps.pr_impact` | `true`, `false` | `true` if a repo is enrolled | Run the tests the PR could break |
+| `steps.scorecard` | `true`, `false` | `true` | Final regression and scorecard |
+| `approvals.spec` | `ask`, `auto` | `ask` | Show the acceptance criteria before tests are made |
+| `approvals.tests` | `ask`, `auto` | `ask` | Show the tests to keep before they run |
+| `approvals.push_and_pr` | `ask`, `auto` | `ask` | Before a push or a PR |
+| `approvals.ticket_write` | `ask`, `auto` | `ask` | Before a ticket status move or comment |
+| `approvals.env_change` | `ask` | `ask` | Before changing a ContextQA environment or setting. Always `ask` |
+| `credits.ceiling_per_session` | number | `100` | Hard stop for the whole run. Checked after each item's risk check, so a risky item is still reported as `needs human` |
+| `credits.ceiling_per_item` | number | `40` | One item stops at this |
+| `credits.ask_above` | number | `20` | Ask before any single call estimated above this. `0` = ask before every billable call |
+| `limits.fix_rounds` | 1 to 5 | `3` | Fix-and-rerun rounds per item |
+| `limits.max_tests_per_item` | number | `4` | Generated tests kept per item |
+| `limits.poll_seconds` | 30 to 300 | `60` | Time between status checks. A blocking wait (`wait=true`) uses `timeout` 90 or less: longer waits drop the MCP connection |
+| `limits.run_timeout_minutes` | number | `30` | Give up waiting on one run after this |
+| `limits.parallel_runs` | `1` or more | `1` | How many of a plan's cases run at once: the plan's `parallel_nodes`. More than 1 is safe when the cases only read the shared test user's data, or each case has its own user. The org's licence caps it |
+| `limits.ai_steps_recheck` | `true`, `false` | `true` | Make the item's own AI steps check the app again on every run (see `cqa-run-and-verify`). Sign-in prerequisites are never re-checked: the app's sign-in does not change between rounds |
+
+Fixed rules the file cannot change: a person merges; a person approves destructive test actions;
+nothing is pushed to the base branch.
+
+## `environment.app_url_from`
+
+ContextQA's browsers run in the cloud. They test whatever the environment's URL serves.
+
+| Value | Meaning | Good for |
+|---|---|---|
+| `tunnel` | The app runs on this machine and a tunnel publishes it. The agent builds, and the tunnel serves that build | Solo work, demos, the first try |
+| `preview` | Each branch or PR deploys to its own URL (`environment.preview_url`) | Teams with preview deploys |
+| `fixed` | One shared URL, such as staging | Release checks only. It does not serve your branch, so the build stage cannot be tested there |
+
+With `fixed`, the factory warns before every run that the tests check what is deployed there, not your branch.
+
+With `tunnel`, one URL serves one build at a time. While one item's tests run, build the next item in a
+`git worktree` and serve it only after the run ends (`cqa-factory`, section 2).
+
+## Signing in: `environment.auth_profile_id`
+
+Generated tests otherwise get an AI-agent login prerequisite that types the user name and password on
+every run: 120 to 155 s per case in our runs. An auth profile (`manage_auth_profiles`) signs in once,
+stores the session, and its sign-in case restores it: about 10 s (9.7 s in our runs).
+
+- The profile's app URL must be the environment's URL. With `tunnel`, the URL changes when the tunnel
+  restarts: update the profile's `app_url` and `login_url` and call `run_sign_in` again (about 30 s, no
+  credits). That is an `env_change`.
+- `run_sign_in` needs a person for SSO, MFA or a captcha. Then keep `null` and the generated login.
+- `null` means: keep whatever login the generation wrote.

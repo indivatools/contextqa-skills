@@ -1,8 +1,14 @@
 # Set up ContextQA in this coding agent
 
-You are a coding agent and the user asked you to set up ContextQA, the AI Software Factory: fifteen
-ContextQA skills plus the hosted ContextQA MCP server. Follow these steps in order. People reading
-this should start at [INSTALL.md](https://github.com/indivatools/contextqa-skills/blob/main/INSTALL.md).
+You are a coding agent and the user asked you to set up ContextQA: twenty-three ContextQA skills
+(the AI Software Factory skills among them) plus the hosted ContextQA MCP server. Follow these steps
+in order. People reading this should start at
+[INSTALL.md](https://github.com/indivatools/contextqa-skills/blob/main/INSTALL.md).
+
+This file installs and signs in only. It does not set up the factory in a project: that is
+[llms-install-factory.md](https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install-factory.md),
+which the user asks for with its own prompt. If you were sent here from that file, do steps 1 to 4
+and go back to it.
 
 - Skills and plugin: `indivatools/contextqa-skills` on GitHub.
 - MCP server: `https://mcp.contextqa.com/mcp`, Streamable HTTP, OAuth sign-in in the browser. No
@@ -135,10 +141,12 @@ common failure. No account yet: https://contextqa.com.
 Report each result on its own line. A configured server is not proof that its tools work in this
 session.
 
-1. **Skills:** fifteen are installed: `contextqa`, `cqa-init`, `cqa-environments`, `cqa-author`,
+1. **Skills:** twenty-three are installed: `contextqa`, `cqa-init`, `cqa-environments`, `cqa-author`,
    `cqa-locators`, `cqa-suites-and-plans`, `cqa-regression`, `cqa-bug-repro`, `cqa-debug`,
    `cqa-impact`, `cqa-bug-hunter`, `cqa-ship-bug`, `cqa-verify-fix`, `cqa-integrations`,
-   `cqa-tunnel`. Check with the agent's own list (`claude plugin details contextqa@contextqa`,
+   `cqa-tunnel`, and the factory skills `cqa-factory`, `cqa-factory-setup`, `cqa-spec-to-tests`,
+   `cqa-build`, `cqa-run-and-verify`, `cqa-pr-impact-loop`, `cqa-bug-loop`,
+   `cqa-release-scorecard`. Check with the agent's own list (`claude plugin details contextqa@contextqa`,
    `codex plugin list`, `npx skills list -g`). A connector-only app has none; say so.
 2. **MCP server:** registered and signed in, from the agent's MCP list.
 3. **Live call in this session:** call `get_current_user`, then `get_current_workspace`, on the server
@@ -168,3 +176,7 @@ Try:
 
 New to ContextQA? Video 1 sets up the app, test login, repo and tickets:
 https://github.com/indivatools/contextqa-skills/tree/main/examples/ai-software-factory/01-ai-qa-engineer-setup
+
+Then add one line: the AI Software Factory skills are installed too, and the factory prompt in
+[INSTALL.md](https://github.com/indivatools/contextqa-skills/blob/main/INSTALL.md) sets the factory up
+in a project. Don't start that setup from here.

@@ -1,8 +1,11 @@
 # ContextQA Agent Skills
 
-Fifteen agent skills that drive the [ContextQA](https://contextqa.com) MCP from
+Twenty-three agent skills that drive the [ContextQA](https://contextqa.com) MCP from
 any compatible coding agent — Claude Code, Codex CLI, Cursor, Antigravity,
-Claude Desktop, and the rest.
+Claude Desktop, and the rest. Eight of them run the **AI Software Factory**: a
+backlog item goes from spec to ContextQA tests, build, a run on the real app, PR
+impact and a scorecard, inside the approval points and credit ceiling you choose.
+A person always merges.
 
 They work against the classic tenant portal and against
 **[Ship](https://ship.contextqa.com)**, ContextQA's self-serve product — the
@@ -12,14 +15,25 @@ multi-repo), so they don't plan work a Ship org cannot do.
 
 ## Install
 
-Paste this one line into your coding agent:
+Paste one line into your coding agent. Pick what you want set up.
+
+**Just ContextQA.** Installs the skills and the hosted MCP server the right way for that agent, opens
+the sign-in in your browser and checks the connection.
 
 ```text
 Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and sign me in.
 ```
 
-It installs the skills and the hosted MCP server the right way for that agent, opens the sign-in in
-your browser and checks the connection ([what it does](INSTALL.md)). The short forms, by hand:
+**The AI Software Factory.** Does everything the first line does, then sets the factory up in the
+project you have open: checks your ContextQA account, environment, tracker and repository, asks you
+once for the steps, approval points and credit ceiling, and writes `.contextqa/factory.json`. It does
+not start a factory run or spend credits.
+
+```text
+Set up the ContextQA AI Software Factory using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install-factory.md. You have my OK to install or update the ContextQA skills and MCP server, sign me in, and set up the factory in this project.
+```
+
+What each one does: [INSTALL.md](INSTALL.md). The short forms, by hand:
 
 ```bash
 # Claude Code — skills + the hosted MCP server, in one install
@@ -50,7 +64,8 @@ didn't do it for you ([per-client setup](https://mcp.contextqa.com/docs)). The
 first tool call opens a browser to sign in — keep the redirect tab open until it
 completes.
 
-Run `/cqa-init` once to confirm everything is wired.
+Run `/cqa-init` once to confirm everything is wired, then `/cqa-factory-setup` in a repo to set up
+the factory there.
 
 ## What's in the box
 
@@ -89,6 +104,23 @@ Run `/cqa-init` once to confirm everything is wired.
 | **`cqa-integrations`** | Connect GitHub, GitLab, Slack, Linear or Jira; work out why a connection says "connected" and does nothing; choose the Slack channel for notifications. |
 | **`cqa-tunnel`** | The app under test only runs locally. Publish `localhost` as an HTTPS URL the runners can reach, wire it into an environment, and optionally host a browser inside the network. |
 
+**The AI Software Factory.** The coding agent writes the code, ContextQA writes and runs the tests on
+the real app, and a person merges. Options live in `.contextqa/factory.json` in your repo.
+
+| Skill | Use when |
+|---|---|
+| **`cqa-factory-setup`** | Set the factory up in a repo, or change its options: which steps run, where it stops for your approval, the credit ceiling, the ContextQA environment. Checks account, workspace, environment, tracker, repo enrolment and credits read-only first, and writes `.contextqa/factory.json`. |
+| **`cqa-factory`** | Run the factory on a backlog (ticket ids or `.contextqa/backlog.md`): every item through the stages below, with a credit ledger, per-item stop rules and a board. Runs only when you ask for it by name. |
+| **`cqa-spec-to-tests`** | Turn a request into numbered acceptance criteria, have ContextQA generate tests from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. |
+| **`cqa-build`** | Build one item: the smallest change on a new branch, the repo's own checks, a build ContextQA can reach, a second-agent review, and a push or PR only if the options allow. |
+| **`cqa-run-and-verify`** | Run an item's tests on the real build, read the evidence for each failure, tell an app bug from a test or environment problem, fix the app in capped rounds, and report pass or fail per criterion. Never changes what a test checks. |
+| **`cqa-pr-impact-loop`** | For a pull request: the existing tests the change could break, run on the PR's own build, with failures fixed in capped rounds. "0 impacted" means nothing to run, never "safe". |
+| **`cqa-bug-loop`** | One bug from report to verified fix: reproduce it on the real app before touching code, fix it from the evidence, re-run the regression test on the fixed build, and update the ticket only if allowed. |
+| **`cqa-release-scorecard`** | After a person merges: re-run the finished items' tests once on the base branch or release environment, then a scorecard per item with evidence links and what was not covered. |
+
+In Claude Code the plugin also adds a read-only `cqa-reviewer` subagent that `cqa-build` uses for the
+review.
+
 ## How to invoke
 
 Each skill auto-triggers on prompts matching its description, or name it:
@@ -105,6 +137,8 @@ Each skill auto-triggers on prompts matching its description, or name it:
 > /cqa-impact PR #142
 > /cqa-bug-hunter https://staging.myapp.com
 > /cqa-tunnel expose localhost:3000
+> /cqa-factory-setup
+> /cqa-factory ABC-12 ABC-13
 ```
 
 For `/cqa-impact` and `/cqa-debug`, **plain pasted text is a first-class

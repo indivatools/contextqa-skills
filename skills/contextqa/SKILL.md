@@ -235,6 +235,7 @@ this through one describer, so a tool error is already a sentence.
 | Hunt for bugs in a deployed UI at breadth | `cqa-bug-hunter` |
 | Connect GitHub/GitLab/Slack/Linear/Jira | `cqa-integrations` |
 | Test a local app, or run in the customer's network | `cqa-tunnel` |
+| Take a backlog end to end: spec, tests, build, run, PR impact, bug fixes, scorecard | `cqa-factory-setup`, then `cqa-factory` |
 
 Each of these is a workflow. The platform ground truth always comes from
 `get_contextqa_skill` on the live server.

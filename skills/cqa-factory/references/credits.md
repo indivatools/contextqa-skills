@@ -1,0 +1,46 @@
+# Credit estimates per call
+
+Use these to check a call against the ceiling before you make it. They are estimates, checked against
+an org's credit ledger on 28 Nov 2026. After the first item, an org owner can
+read real spend with `manage_credits`; members get a permission error there, so for them the ledger is
+the only figure, and you say so.
+
+`manage_credits` `action="actions"` lists the metered units for this org. If a unit's name there
+shows a different price model from this table, trust the server and tell the user.
+
+| Call | Estimate | Ledger unit | Notes |
+|---|---|---|---|
+| `generate_tests_from_requirements` + `start_requirements_generation` | 20 per item | requirement upload | One generation, whatever the number of tests |
+| `generate_tests_from_linear_ticket` | 20 per item | requirement upload | Fallback path for test generation |
+| `reproduce_from_ticket` | 1 | `run_steps.web` | It saves a case and runs it once: billed as one web run |
+| `manage_bug_reproduction` `action="trigger"` or `submit_info` | 15 | bug reproduction | The ticket pipeline (analysis plus run). A re-run of a finished reproduction can cost less; budget 15 |
+| `execute_test_case` | 1 per case | `run_steps.web` | Web. Prerequisites are included. The ledger may charge more at the start and refund the rest; read the net. Mobile costs more: read `action="actions"` |
+| `execute_test_plan`, `rerun_test_plan` | 1 per case in the plan | `run_steps.web` | Count the cases first |
+| `verify_bug_fix` | 1 | `run_steps.web` | Re-runs one regression test |
+| `manage_pr_impact` `action="trigger"` | 10 per analysis | `pr_impact` | One pull-request analysis |
+| `manage_pr_impact` `action="run"` | 1 per impacted case | `run_steps.web` | Count the impacted cases first |
+| `analyze_impact` | 0 | none | Ad-hoc impact on a diff; no enrolment needed (`cqa-pr-impact-loop` fallback) |
+| A run that fails before its first step (for example a missing environment variable) | 1, maybe refunded | `run_steps.web` | Refunds are not reliable: budget it as spent |
+| `manage_auth_profiles` `action="run_sign_in"` | 0 | none | No ledger row for a sign-in run |
+| Root cause analysis after a failed run | 0 | `root_cause` | Automatic; a 0-credit row |
+| `manage_onboarding` `action="app_details"` | ask the user | crawl | Starts a crawl of the app |
+| Enabling a repository for PR impact | ask the user | code analysis | Starts a paid code analysis (about 70 credits) |
+| Reads (`get_*`, `list_*`, `poll_events`, `investigate_failure`, `get_analysis`, `list_by_ticket`) | 0 | none | Not billable |
+
+## Real spend
+
+`manage_credits` `summary` and `usage_by_action` are **org-wide**: they include every other user and
+agent in the org for the same days. Never report them as this run's spend. Instead:
+
+1. Note the time of the first billable call of the run.
+2. After an item (and at the end), read `action="usage"` with `from_date` and `to_date` set to today
+   (`YYYY-MM-DD`) and keep only the rows from that
+   time on whose unit matches a call in this run's ledger. Sum `credits_signed` (a refund is its own row).
+3. If other work in the org overlaps (more rows than this run's calls explain), say the figure is an
+   upper bound and give the ledger estimate next to it.
+
+## Example
+
+A two-item run (one enhancement with 3 tests, one bug), 28 Nov: 20 (generation) + 1
+(reproduction) + 3 (plan) + 1 (verify) = 25 for the factory session, and 4 for the release check
+(regression test + plan). The estimate from this table was 25 + 4; the ledger said the same.

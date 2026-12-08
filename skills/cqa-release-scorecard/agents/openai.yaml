@@ -1,0 +1,13 @@
+interface:
+  display_name: "Release check and scorecard"
+  short_description: "Final regression and per-item scorecard"
+  default_prompt: "Write the factory scorecard."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"

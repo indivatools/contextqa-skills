@@ -1,0 +1,91 @@
+---
+name: cqa-bug-loop
+description: Take one bug from report to verified fix with ContextQA - reproduce it on the real app before touching code, fix it from the reproduction's evidence, re-run the saved regression test on the fixed build, and update the ticket only if the options allow. Works from a tracker ticket or from a customer's own words. Use as the bug stage of cqa-factory, or when the user says "reproduce and fix ABC-123", "ship this bug", or pastes a customer bug report.
+---
+
+# Bug: reproduce → fix → verify
+
+The reproduction is the spec. Its failed step, expected vs actual, and evidence say what "fixed"
+means. Options: `steps.bug_repro`, `steps.build`, `steps.verify`, `tracker.*`,
+`approvals.ticket_write`, credit ceiling.
+
+## 1. Reproduce (before any code change)
+
+Pick the path by where the bug lives.
+
+**A ticket in a connected tracker** (`tracker.kind` is not `none`):
+1. `manage_bug_reproduction` `action="list_by_ticket"` with `ticket_id`. A finished row exists and the
+   user did not ask for a fresh run → use it. A row is still `IN_PROGRESS` → wait for it; don't start another.
+   No rows for the ticket key → try once with the tracker's internal id for the ticket.
+2. Check the credit ceiling (15). The trigger also posts a comment on the ticket, so it is a
+   `ticket_write` approval point.
+3. `action="trigger"` with `ticket_id`, `source` (`linear`, `jira` or `clickup`) and `confirm=true`.
+   It returns no id. That is normal.
+4. Poll `list_by_ticket` every `limits.poll_seconds`. An empty list in the first minutes means queued.
+   Give up after `limits.run_timeout_minutes`.
+5. The row says it waits for approval (the run would delete or change data) → a person comments
+   `APPROVE` on the ticket. Tell the user. Never approve it for them.
+
+**Only the customer's words** (an email, a chat, `.contextqa/backlog.md`):
+1. Check the credit ceiling (1: it is billed as one web run).
+2. `reproduce_from_ticket` with `url` = the environment's app URL and `ticket_text` = one line on how
+   to sign in (point to the environment's test user, never paste a password), a blank line, then
+   "Customer report: " and the report word for word.
+3. Wait with `get_execution_status` (`wait=true`, `timeout` 90 or less, call again) or `poll_events`.
+4. Read the saved case (`get_test_case`). If its steps hold the literal app URL (for example a tunnel
+   URL) instead of the environment's URL parameter, a later re-run after the URL changes tests a dead
+   site. That is a product gap: report it in the scorecard. The URL is a value, so you may repair it
+   to the environment's URL parameter (`cqa-run-and-verify`, section 3b); change nothing else.
+5. Note the test user's data the bug touches before the verify (`cqa-factory`, section 6): a verify that
+   saves a form changes it.
+
+Read the verdict. A "reproduced" label is not proof on its own. Before you go on, read the failed
+step (`get_test_step_results` or `investigate_failure` with the result id) and write down:
+- the step that failed and its own words, and the reported symptom it matches;
+- the input the reproduction actually created, as the app shows it (the stored text, the screenshot),
+  next to what the step typed. An app can rewrite input (a rich-text editor turns `**x**` into bold
+  `x`); then the test fails on the rewrite, not on the bug.
+
+| Verdict | Next |
+|---|---|
+| `REPRODUCED`, and the failed step shows the reported symptom on the input it really created | Go on to the fix |
+| `REPRODUCED` or failed, but on another step, or on input the app rewrote in a way the report does not describe | Not reproduced for the reported reason. The input is the cause → one data repair (`cqa-run-and-verify`, section 3b), then reproduce again. Otherwise `needs human`: say what failed instead |
+| `NOT_REPRODUCED`, or the test passed | Check that the environment URL is the right app. Still passing → report "not reproduced" and stop |
+| `NEEDS_INFO` | Ask the user for exactly what it asked. With their answer: `action="submit_info"` with `analysis_id` = the row's `uploadRequirementId`, `details`, `confirm=true` (15 credits). Never invent the details |
+| `INTERNAL_ERROR` | ContextQA's side failed. Report it. Don't retry blindly |
+
+Keep the regression test case id the reproduction saved.
+
+## 2. Fix
+
+Follow `cqa-build`: branch, smallest change, say the cause (file and line) first, local checks,
+make the build reachable, review. Never change the data the environment tests against while you check.
+
+## 3. Verify on the fixed build
+
+- `verify_bug_fix` with the regression `test_case_id` (1 credit). Wait with `get_execution_status`.
+- The verify needs this branch's build at the environment URL. With one tunnel, it waits until the
+  other item's run ends; build in a `git worktree` meanwhile (`cqa-factory`, section 2).
+- Passed → the fix works on this build. Failed → read `investigate_failure` and go back to step 2.
+  At most `limits.fix_rounds`.
+- "Fixed" needs both: it failed on the original code for the reported reason (section 1), and it passes
+  here. Failing the same way before and after the fix means the test never saw the bug: `needs human`,
+  don't keep changing code.
+- Before a re-run, make the test's AI steps check again (`cqa-run-and-verify` section 1).
+
+## 4. Close the loop on the ticket (optional)
+
+Only with a tracker, after a person has merged and the fix is deployed where the environment points.
+
+- Re-validation on (`manage_bug_reproduction` `action="get_settings"` → `revalidation`): moving the
+  ticket into `tracker.revalidation_status` makes ContextQA re-check it and write the result on the
+  ticket. Moving it is a `ticket_write` approval point. Without a tracker tool, ask the user to move it.
+- Nothing new after about 10 minutes → the status change did not reach ContextQA. Offer
+  `verify_bug_fix` instead, and report it as "regression test passed", not as the ticket's verdict.
+- Never mark the ticket done yourself unless the user asks.
+
+## Report
+
+Verdicts with times: reported → reproduced → fix ready → verified, each with its result id. The
+failed step before the fix and the input the reproduction created. The PR link if one exists, the
+regression test id, credits used.

@@ -1,7 +1,7 @@
 {
   "name": "contextqa",
-  "version": "2.0.0",
-  "description": "Author, run and debug ContextQA test cases from your agent. Fifteen skills plus the hosted ContextQA MCP server.",
+  "version": "2.1.0",
+  "description": "Author, run and debug ContextQA test cases from your agent, and run the AI Software Factory: spec, tests, build, run, PR impact, bug fixes and a scorecard. Twenty-three skills plus the hosted ContextQA MCP server.",
   "author": {
     "name": "ContextQA",
     "url": "https://contextqa.com"

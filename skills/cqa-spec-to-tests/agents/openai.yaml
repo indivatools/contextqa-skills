@@ -1,0 +1,13 @@
+interface:
+  display_name: "Spec to ContextQA tests"
+  short_description: "Acceptance criteria, then ContextQA tests before coding"
+  default_prompt: "Write the spec and ContextQA tests for this ticket."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"

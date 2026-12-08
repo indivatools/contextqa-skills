@@ -1,0 +1,13 @@
+interface:
+  display_name: "ContextQA factory"
+  short_description: "Spec, tests, build, run, PR impact and scorecard for a backlog"
+  default_prompt: "Run the ContextQA factory on my backlog."
+policy:
+  allow_implicit_invocation: false
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"
