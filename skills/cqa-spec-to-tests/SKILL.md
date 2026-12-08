@@ -1,0 +1,123 @@
+---
+name: cqa-spec-to-tests
+description: Turn a feature request or ticket into numbered acceptance criteria, then have ContextQA generate test cases from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. Flags criteria too vague to test. Use when the user says "write tests for this ticket", "spec this feature", "what should we test for ABC-200", or as the spec and tests stage of cqa-factory.
+---
+
+# Spec → requirements → ContextQA tests
+
+Goal: every acceptance criterion has a ContextQA test before the code is written, so "done" can be
+checked. Options come from `.contextqa/factory.json` (`steps.spec`, `steps.tests`,
+`approvals.spec`, `approvals.tests`, `limits.max_tests_per_item`, credit ceiling).
+
+## 1. Read the request
+
+- A ticket id → read it with the tracker tool if one is connected. No tracker tool → ask the user to paste it.
+- Plain text → use it word for word.
+
+## 2. Write the spec (no ContextQA calls)
+
+Write `specs/<ID>.md`:
+- **What changes**: two or three lines.
+- **Acceptance criteria** `AC-1` to `AC-n`: who does what, on which screen, and what they then see.
+  One observable result per line.
+- **Not in scope**: anything the request does not ask for.
+- **Testability**, one line each (test data is part of the spec):
+  - *Seed data*: what the test user must already have for each criterion to show, and whether the
+    environment has it (for example a filter by year needs records in at least two years).
+  - *Inputs*: how each value is entered: a plain field, a rich-text or markdown editor that rewrites
+    what is typed, a date picker, an upload. Name the value the app will store.
+  - *Brief states*: a state that lasts a moment ("Thinking...", a spinner, a toast). Name the way
+    the app already offers to hold it still (a slow test endpoint, a flag); none → the criterion is a
+    gap, not a test.
+
+  Missing seed data is a question for the user, not a change you make: never add records to the
+  environment yourself (`cqa-build`, section 3).
+
+Use only what the request says. A missing detail becomes a question, not an invented criterion.
+Flag lines nobody can test ("fast", "works well", "user friendly") and propose a testable version.
+
+If the item is risky (sign-in, who may see or change data, money moving without confirmation,
+deleting data the user did not ask to delete, secrets) → mark it `needs human` and stop here.
+
+`approvals.spec` is `ask` → show the criteria and wait for an OK.
+
+## 3. Ask ContextQA for tests
+
+Check the credit ceiling first (about 20 credits for one generation; the `cqa-factory` skill has the rule).
+
+1. `generate_tests_from_requirements` with:
+   - `name` = `<ID> <title>`
+   - `environment_id` = the factory environment (`list_environments` → the one named in `environment.name`)
+   - `requirements_text` = the spec, plus:
+     - one line on how to sign in: with `environment.sign_in_case_id` set, "Each test starts with the
+       test user already signed in, on the home page. Don't write sign-in steps or a sign-in
+       prerequisite: the sign-in is added separately." Without it, "Sign in as the test user from the
+       environment."
+     - the Testability lines: which existing data to use, and how each value is entered.
+     - one line on how to check, to keep the checks few. Each check in an AI step costs one model round
+       trip (16 to 22 s), and generation still writes one check per field even with this line (one of
+       our runs: 8 actions in 176 s), so it trims repeats, not the per-field cost: "In each test, check only what its criterion says, each value once, with
+       the exact text expected. Don't re-check fields another test already checks, and don't reload the
+       page to check again unless the criterion is about reloading."
+2. It returns a requirement id and clarifying questions. Answer them from the spec and the code.
+   Ask the user only for what neither says. A question about signing in: answer with the sign-in line above.
+3. `start_requirements_generation` with `requirement_id` and `questions_json_str` = the questions with
+   your answers, as JSON.
+4. Wait. Poll `manage_requirements` `action="test_cases"` with the requirement id every
+   `limits.poll_seconds`, or watch `poll_events` for `generation_job.finished`.
+   Print a line only when something changes.
+5. If generation is refused or fails, fall back once to `generate_tests_from_linear_ticket` with
+   `ticket_id`, `title`, `app_url` and `description` = the criteria, one per block, blocks separated by a
+   line with only `---`. It makes one test per block.
+
+## 4. Keep the right tests
+
+- Map each generated test to the criterion it checks. Keep at most `limits.max_tests_per_item`.
+  Prefer one test per criterion.
+- Discard tests that check nothing in the spec. Say which and why.
+- A criterion with no test is a gap. List it.
+- `approvals.tests` is `ask` → show the table (criterion → test name and id) and wait.
+- Generated tests are pending until accepted. `manage_requirements` `action="accept"` with
+  `requirement_id` and `test_case_ids` = the generated ids you keep (the ids from `action="test_cases"`).
+  It returns `createdTestCaseId` for each: use those ids from here on. Then `action="discard"` with the
+  ids you dropped. Ids listed in `notApplied` were not accepted: say so.
+
+## 4b. Start signed in
+
+With `environment.sign_in_case_id` set: for each kept test, read its prerequisites (`get_test_case`).
+Replace the generated login prerequisite (an AI step that types the user name and password, often
+named `PRE_User Login`) with the sign-in case: `manage_test_case` `action="set_prerequisites"`, `id`,
+`prerequisite_ids=[<sign_in_case_id>, <any other prerequisite that is not a login>]`. This changes how
+the test starts, not what it checks. Say so in the table. Don't delete the old login case; it may be
+shared.
+
+The call may return `environmentVariableWarnings` for `CQA_AUTH_<profile id>_USERNAME` and
+`CQA_AUTH_<profile id>_PASSWORD`, from the sign-in case. Those two are used only by its log-in-again
+branch, which runs only when the saved session cannot be restored. They are expected: **keep the
+sign-in case**, and mention the warning once in the run notes (a restore needs no variables; it passed
+in 9.7 s with the same warnings). If a run then fails in that branch, the profile's
+session has expired: that is an environment problem (`cqa-run-and-verify`, section 3), fixed with
+`manage_auth_profiles` `action="run_sign_in"`, not by going back to the AI login.
+
+To check the profile before the first run: `manage_auth_profiles` `action="status"` with `profile_id`
+(there is no `get`); `session.state` should be `valid`.
+
+## 5. Group them
+
+- One suite and one test plan named `<ID> <title>`, on the factory environment.
+- `create_test_suite` with `name` and `test_case_ids` (the accepted ids), then `create_test_plan` with
+  `name`, `environment_id`, `devices=[{"browser": "chrome", "suite_ids": [<suite id>]}]` and
+  `parallel_nodes` = `limits.parallel_runs`. On an existing plan: `manage_test_plan` `action="update"`
+  with `id` and `parallel_nodes`. The plan then runs that
+  many cases at once (one browser per case). Keep 1 when a test changes data another test checks and
+  they share one test user.
+
+## Output
+
+A table: criterion → test case id → status (`kept`, `gap`). Write it into `specs/<ID>.md` too.
+
+## Rules
+
+- You never write or edit the steps of a ContextQA test in this stage. ContextQA writes them. Swapping
+  the login prerequisite for the sign-in case (section 4b) is the one change you make, and you report it.
+- Never put credentials into the spec or the chat. Point to the environment's parameters instead.

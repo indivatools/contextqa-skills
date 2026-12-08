@@ -1,0 +1,13 @@
+interface:
+  display_name: "ContextQA factory setup"
+  short_description: "Connect ContextQA and choose steps, approvals and credit ceiling"
+  default_prompt: "Set up the ContextQA factory for this repo."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"

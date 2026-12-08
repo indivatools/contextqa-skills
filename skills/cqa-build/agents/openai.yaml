@@ -1,0 +1,13 @@
+interface:
+  display_name: "Factory build stage"
+  short_description: "Smallest change on a branch, checks, review, reachable build"
+  default_prompt: "Build this item so ContextQA can test it."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"

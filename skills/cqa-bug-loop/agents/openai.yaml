@@ -1,0 +1,13 @@
+interface:
+  display_name: "Bug to verified fix"
+  short_description: "Reproduce with ContextQA, fix, verify"
+  default_prompt: "Reproduce and fix this bug with ContextQA."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"

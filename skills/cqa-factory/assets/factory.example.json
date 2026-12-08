@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "mcp_server": "contextqa",
+  "workspace": "My App",
+  "environment": {
+    "name": "factory",
+    "app_url_from": "tunnel",
+    "preview_url": null,
+    "auth_profile_id": null,
+    "sign_in_case_id": null
+  },
+  "tracker": {
+    "kind": "linear",
+    "revalidation_status": "Ready for QA"
+  },
+  "git": {
+    "base_branch": "main",
+    "branch_prefix": "factory/",
+    "push": false,
+    "open_pr": false,
+    "author": null
+  },
+  "steps": {
+    "spec": true,
+    "tests": true,
+    "build": true,
+    "run": true,
+    "bug_repro": true,
+    "verify": true,
+    "pr_impact": false,
+    "scorecard": true
+  },
+  "approvals": {
+    "spec": "ask",
+    "tests": "ask",
+    "push_and_pr": "ask",
+    "ticket_write": "ask",
+    "env_change": "ask"
+  },
+  "credits": {
+    "ceiling_per_session": 100,
+    "ceiling_per_item": 40,
+    "ask_above": 20
+  },
+  "limits": {
+    "fix_rounds": 3,
+    "max_tests_per_item": 4,
+    "poll_seconds": 60,
+    "run_timeout_minutes": 30,
+    "parallel_runs": 1,
+    "ai_steps_recheck": true
+  }
+}

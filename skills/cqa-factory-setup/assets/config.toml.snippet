@@ -1,0 +1,34 @@
+# ContextQA for Codex: add to ~/.codex/config.toml (or a trusted project's .codex/config.toml).
+# Not needed if the ContextQA plugin is installed: the plugin's mcp.json registers the same server.
+# Then run: codex mcp login contextqa   (opens the ContextQA sign-in page)
+
+[mcp_servers.contextqa]
+url = "https://mcp.contextqa.com/mcp"
+# ContextQA calls start long jobs and return quickly, but some reads take more than the 60 s default.
+tool_timeout_sec = 600
+startup_timeout_sec = 30
+# Ask before tools that change data; reads run without a prompt.
+default_tools_approval_mode = "writes"
+
+# Billable calls: ask before each one.
+[mcp_servers.contextqa.tools.execute_test_plan]
+approval_mode = "prompt"
+[mcp_servers.contextqa.tools.execute_test_case]
+approval_mode = "prompt"
+[mcp_servers.contextqa.tools.rerun_test_plan]
+approval_mode = "prompt"
+[mcp_servers.contextqa.tools.reproduce_from_ticket]
+approval_mode = "prompt"
+[mcp_servers.contextqa.tools.generate_tests_from_requirements]
+approval_mode = "prompt"
+
+# Long test-case lists can exceed the default output budget.
+[mcp_servers.contextqa.tools.manage_requirements]
+output_token_limit = 60000
+[mcp_servers.contextqa.tools.get_test_cases]
+output_token_limit = 60000
+
+# Optional: let `git push` and `gh pr create` reach the network in the workspace-write sandbox.
+# Only if .contextqa/factory.json allows pushing (git.push = true).
+# [sandbox_workspace_write]
+# network_access = true

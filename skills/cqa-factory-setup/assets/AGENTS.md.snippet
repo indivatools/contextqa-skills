@@ -1,0 +1,22 @@
+<!-- Paste into your repo's AGENTS.md (Codex, Cursor and other agents read it).
+     Claude Code reads CLAUDE.md; put the same lines there, or a line "@AGENTS.md". -->
+
+## ContextQA software factory
+
+This repo uses ContextQA to test what the agent builds.
+
+- Options live in `.contextqa/factory.json`: which steps run, where to stop for approval, the credit
+  ceiling and the ContextQA environment. Read it before any ContextQA call. No file → run the
+  `cqa-factory-setup` skill.
+- Start the factory with the `cqa-factory` skill. Codex: type `$` and pick `contextqa:cqa-factory`
+  (or `cqa-factory` when the skills were added without the plugin). Claude Code: `/contextqa:cqa-factory`.
+  It runs only when asked by name.
+- Use only the ContextQA MCP server named in `mcp_server`.
+- ContextQA writes and owns the tests. Never change what a ContextQA test checks to make it pass.
+  Only a test's data (a value it types or picks, a variable) may be repaired, with the evidence
+  written to the run folder first, then re-run.
+- A person merges. Never merge a PR or a branch. Never push to the base branch.
+- Before any billable ContextQA call, write the estimate to the run's `ledger.jsonl` and stop at the
+  ceiling.
+- Don't change the data the ContextQA environment tests against while checking by hand.
+- Never put passwords or tokens in specs, commits, PRs or the chat.

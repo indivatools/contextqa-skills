@@ -1,0 +1,13 @@
+interface:
+  display_name: "ContextQA PR impact"
+  short_description: "Run the tests a PR could break and fix real failures"
+  default_prompt: "Run ContextQA PR impact on my PR."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "contextqa"
+      description: "ContextQA MCP server (tests, runs, PR impact, bug reproduction)"
+      transport: "streamable_http"
+      url: "https://mcp.contextqa.com/mcp"
