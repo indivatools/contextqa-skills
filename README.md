@@ -121,6 +121,42 @@ the real app, and a person merges. Options live in `.contextqa/factory.json` in 
 In Claude Code the plugin also adds a read-only `cqa-reviewer` subagent that `cqa-build` uses for the
 review.
 
+## What the MCP server's tools can do
+
+This plugin connects your agent to the hosted ContextQA MCP server
+(`https://mcp.contextqa.com/mcp`). It acts only in the ContextQA organisation you
+sign in to, with your own permissions. Besides reading, its tools can:
+
+- **Create, change and delete** things in your ContextQA workspace: test cases
+  and their steps, suites, plans, folders, environments and their variables,
+  test data, global variables, elements and screens, uploaded files, sign-in
+  (auth) profiles, requirements, and organisation settings.
+- **Run work that spends credits:** test cases and plans, re-runs, crawls of your
+  app, AI test generation, bug reproductions, PR impact runs and live debug
+  sessions in a cloud browser against the app under test. They can also stop a
+  run in progress.
+- **Send messages:** invite people to your organisation by email
+  (`manage_onboarding`, action `invite_team`), email a run report to the
+  addresses you give (`create_test_plan`), and post run notifications to the
+  Slack channel or email list you set (`manage_notifications`).
+- **Change access:** connect or disconnect your Linear, Jira, GitHub, GitLab or
+  Slack account (`manage_integrations`), and change organisation settings
+  (`manage_organization_settings`).
+- **Publish:** no tool posts to your tracker, pull request or chat by itself.
+  `post_run_comment` and `report_fix_to_ticket` only return the comment text
+  for you or your agent to post.
+- **Payments:** `manage_credits` reads your credit balance and usage, lists
+  plans, and can return a checkout, top-up or billing-portal link. It charges
+  nothing itself: you complete any payment on that page. It can also set or
+  clear a spending cap on your own connection.
+- **Secrets for the app under test:** some tools accept a test account's
+  password, an API token or an authenticator (TOTP) key, and save it in your
+  workspace so tests can sign in to the app you are testing. Use a test
+  account, never a personal password.
+
+Every tool that deletes or overwrites is marked destructive in its MCP
+annotations, so an agent that confirms destructive actions asks you first.
+
 ## How to invoke
 
 Each skill auto-triggers on prompts matching its description, or name it:
