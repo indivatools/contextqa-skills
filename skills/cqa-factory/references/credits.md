@@ -2,10 +2,10 @@
 
 Use these to check a call against the ceiling before you make it. They are estimates, checked against
 an org's credit ledger on 28 Nov 2026. After the first item, an org owner can
-read real spend with `manage_credits`; members get a permission error there, so for them the ledger is
+read real spend with `get_credit_usage`; members get a permission error there, so for them the ledger is
 the only figure, and you say so.
 
-`manage_credits` `action="actions"` lists the metered units for this org. If a unit's name there
+`get_credit_usage` `action="actions"` lists the metered units for this org. If a unit's name there
 shows a different price model from this table, trust the server and tell the user.
 
 | Call | Estimate | Ledger unit | Notes |
@@ -29,7 +29,7 @@ shows a different price model from this table, trust the server and tell the use
 
 ## Real spend
 
-`manage_credits` `summary` and `usage_by_action` are **org-wide**: they include every other user and
+`get_credit_usage` `summary` and `usage_by_action` are **org-wide**: they include every other user and
 agent in the org for the same days. Never report them as this run's spend. Instead:
 
 1. Note the time of the first billable call of the run.

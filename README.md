@@ -143,16 +143,15 @@ sign in to, with your own permissions. Besides reading, its tools can:
   Slack account (`manage_integrations`), and change organisation settings
   (`manage_organization_settings`).
 - **Publish:** no tool posts to your tracker, pull request or chat by itself.
-  `post_run_comment` and `report_fix_to_ticket` only return the comment text
+  `format_run_comment` and `format_fix_report` only return the comment text
   for you or your agent to post.
-- **Payments:** `manage_credits` reads your credit balance and usage, lists
-  plans, and can return a checkout, top-up or billing-portal link. It charges
-  nothing itself: you complete any payment on that page. It can also set or
-  clear a spending cap on your own connection.
-- **Secrets for the app under test:** some tools accept a test account's
-  password, an API token or an authenticator (TOTP) key, and save it in your
-  workspace so tests can sign in to the app you are testing. Use a test
-  account, never a personal password.
+- **Payments:** none. `get_credit_usage` only reads your credit balance and
+  usage. No tool lists plans, returns a checkout, top-up or billing link, or
+  charges anything. `manage_credit_budget` sets or clears a spending cap on
+  your own connection; it moves no money.
+- **Secrets:** no tool accepts a password, API token or authenticator (TOTP)
+  key. When a test needs one, `get_secret_entry_link` returns the ContextQA
+  portal page where you enter it yourself; tests then refer to it by name.
 
 Every tool that deletes or overwrites is marked destructive in its MCP
 annotations, so an agent that confirms destructive actions asks you first.

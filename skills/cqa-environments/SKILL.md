@@ -57,11 +57,15 @@ what makes one case portable.
 manage_environment(action="create", name="Staging", parameters={
   "base_url":  {"type": "text",     "value": "https://staging.acme.com"},
   "username":  {"type": "text",     "value": "qa@acme.com", "permissionMode": "READ_ONLY"},
-  "password":  {"type": "password", "value": "<supplied by the user>"},
   "tenant_id": {"type": "number",   "value": 42}
 })
 manage_environment(action="set_default", environment_id=N)
+get_secret_entry_link(kind="environment_variable", environment_id=N, name="password")
 ```
+
+The MCP refuses secret values. Give the user the link and steps that
+`get_secret_entry_link` returns: they add the `password` variable in the
+portal, and steps refer to it as `*|password|`.
 
 - **Types** are `text`, `number`, `boolean`, `password`, `vault`. Anything else
   is rejected — and a near-miss like `secret` would *not* be secret-handled, so
@@ -94,8 +98,9 @@ manage_global_variable(action="upsert", name="support_email",
 ```
 
 `upsert` is keyed on `(name, workspace_version_id)`: a POST creates if the name
-is new and updates if it is not. `PASSWORD`-typed values are never echoed back
-and never logged.
+is new and updates if it is not. A `PASSWORD` global can't be written through the
+MCP: `get_secret_entry_link(kind="global_variable", name=...)` gives the user the
+portal page to enter it, and steps use it as `{{name}}`.
 
 ## Step 4 — Test-data profiles for data-driven cases
 
@@ -103,9 +108,10 @@ A profile is a table; a data-driven case runs once per row.
 
 ```
 manage_test_data(action="create", test_data_name="Logins", data=[
-  {"name": "valid",   "expectedToFail": False, "data": {"login_email": "a@acme.com", "login_password": "..."}},
-  {"name": "blocked", "expectedToFail": True,  "data": {"login_email": "b@acme.com", "login_password": "..."}}
+  {"name": "valid",   "expectedToFail": False, "data": {"login_email": "a@acme.com"}},
+  {"name": "blocked", "expectedToFail": True,  "data": {"login_email": "b@acme.com"}}
 ])
+get_secret_entry_link(kind="test_data_column", test_data_id=<profile>)   # user adds the password column in the portal
 
 manage_test_case(action="bind_test_data", id=<case>, is_data_driven=True,
                  test_data_id=<profile>, test_data_start_index=0, test_data_end_index=1)
@@ -149,10 +155,11 @@ explicitly, never silently:
 1. **Warn** that the credential will be used to log into the app under test.
 2. **Get explicit permission.**
 3. **Confirm it is not production** and there are no billing consequences.
-4. Then use it — storing it as a `password`-typed environment parameter or
-   global variable, never in step text, never in a file, never in the
-   transcript. Filter `password` / `token` / `authorization` / `bearer` /
-   `apikey` / `cookie` out of anything you print.
+4. **Never ask for the password in the chat.** No ContextQA tool accepts one.
+   Call `get_secret_entry_link` and give the user its link and steps; they
+   enter the value in the portal, and steps refer to it by name. Never put it
+   in step text, a file or the transcript. Filter `password` / `token` /
+   `authorization` / `bearer` / `apikey` / `cookie` out of anything you print.
 5. **Always offer the alternative:** the user signs in themselves in a visible
    browser and you take over the session, so the password never reaches you.
 

@@ -52,7 +52,7 @@ Run these and keep the answers for the summary.
    case is the workspace case named "Sign in to <app host>" with tag `auth-agent`: find it with
    `get_test_cases` `query="name:Sign in to*"` and check the tag and host with `get_test_case`.
    Record both ids. SSO, MFA or a captcha → a person finishes the sign-in in the profile's UI link.
-8. **Credits.** `manage_credits` `action="balance"`. A permission error means the user is not the org
+8. **Credits.** `get_credit_usage` `action="balance"`. A permission error means the user is not the org
    owner: say that the factory can only estimate spend for them.
 9. **Local tools.** `git status` works; `gh auth status` if the user wants PRs opened.
 

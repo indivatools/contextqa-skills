@@ -110,7 +110,7 @@ line each time it returns `timed_out`.
 Read `result` — `SUCCESS` / `FAILURE`. It is `null` while `is_completed` is
 false, and **a new result row appearing is not a pass.**
 
-If the source was a ticket: `post_run_comment(...)` and post the body.
+If the source was a ticket: `format_run_comment(...)` and post the body.
 
 ## Step 7 — Loop or land
 
@@ -125,7 +125,7 @@ means the fix missed.
 
 ## Step 8 — Report
 
-If a ticket was the source, `report_fix_to_ticket(...)` and post it. Close with:
+If a ticket was the source, `format_fix_report(...)` and post it. Close with:
 attempts, final verdict, the portal `url` from `get_test_case(id)` (never a
 hand-built link — they are tenant-specific), the execution link, and the files
 or steps changed.
@@ -133,7 +133,7 @@ or steps changed.
 ## Rules
 
 - Every code change is followed by `verify_bug_fix`. No exceptions.
-- Never call `report_fix_to_ticket` without a real verification result.
+- Never call `format_fix_report` without a real verification result.
 - Never pass a raw ticket URL into `bug_fix_from_ticket`.
 - Never "fix" a case by deleting it and dropping in one AI step.
 - Cap at 3 attempts, then report honestly. Do not delete a failing case to tidy

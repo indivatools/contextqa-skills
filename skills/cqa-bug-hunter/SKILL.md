@@ -37,8 +37,9 @@ For the authed surface the app password usually has to reach the automation:
 1. **Warn** that it will be used to log in.
 2. **Get explicit permission.**
 3. **Confirm it is not production** and carries no billing consequence.
-4. Store it as a `password`-typed environment parameter — never in step text,
-   never in a file, never in the transcript. Filter `password` / `token` /
+4. Have the user enter it in the portal through `get_secret_entry_link` (no tool
+   accepts it, and never ask for it in the chat). Never put it in step text, a
+   file or the transcript. Filter `password` / `token` /
    `authorization` / `bearer` / `cookie` out of anything you print.
 5. **Always offer the alternative:** the user signs in themselves and you take
    over the session.

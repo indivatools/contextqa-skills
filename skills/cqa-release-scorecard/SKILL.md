@@ -34,7 +34,7 @@ the session said along the way:
 - Test results: read them again now (`get_test_case_results` or `get_test_plan_execution_status`
   per result or execution id). Count passed and failed from those answers.
 - Credits used: this run's `usage` rows (`cqa-factory`, section 4, step 7). Credits left:
-  `manage_credits` `action="balance"`, read now. Cost per run: those rows divided by the runs they
+  `get_credit_usage` `action="balance"`, read now. Cost per run: those rows divided by the runs they
   cover. Not the owner → "estimate" from the ledger, and "unknown" for credits left.
 - Every number carries its source (result id, ledger rows, balance read at <time>). A number you
   cannot trace to one is written "unknown", never filled in from memory.

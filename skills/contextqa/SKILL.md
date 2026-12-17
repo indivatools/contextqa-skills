@@ -172,8 +172,10 @@ browser so runs execute inside the network. See `cqa-tunnel`.
 
 **Treat the app's password as a decision, not a detail.** For QA the credential
 usually has to reach the automation. Warn, get explicit permission, confirm it
-is not production and carries no billing consequence, then use it — and never
-write it to a file, a commit or the transcript. Always offer the alternative
+is not production and carries no billing consequence. Never ask for it in the
+chat: no tool accepts it, so `get_secret_entry_link` gives the user the portal
+page to enter it, and tests use it by name. Never write it to a file, a commit
+or the transcript. Always offer the alternative
 where the user signs in themselves and you take over the session.
 
 ## Running, and reading the answer

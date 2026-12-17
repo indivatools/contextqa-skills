@@ -5,7 +5,19 @@ guides. The MCP server's tools are served from `https://mcp.contextqa.com/mcp`
 and change on their own schedule; this file notes where the plugin's docs follow
 them.
 
-## 2.1.1 — 2026-12-14
+## 2.1.2 - 2026-12-17
+
+### Changed
+- Follow the MCP server release of 2026-12-15 (cqa-mcp #361). `manage_credits`
+  is now read-only `get_credit_usage`, with the spending cap in
+  `manage_credit_budget`; no tool returns plans or checkout links.
+  `post_run_comment` and `report_fix_to_ticket` are now `format_run_comment`
+  and `format_fix_report`.
+- No tool accepts a password, API token or TOTP key. Skills send the user to
+  the portal through `get_secret_entry_link` instead.
+- README and `plugin.json` descriptions updated to match.
+
+## 2.1.1 - 2026-12-14
 
 ### Added
 - README section "What the MCP server's tools can do": what the bundled
@@ -15,13 +27,13 @@ them.
 - The same summary, in one sentence, in each `plugin.json` description.
 - This changelog.
 
-## 2.1.0 — 2026-12-08
+## 2.1.0 - 2026-12-08
 
 ### Added
 - AI Software Factory skills, so the one-line setup installs the factory (#12).
 - Sonar tutorial: connect a finding to the behaviour a fix must preserve (#11).
 
-## 2.0.0 — 2026-12-03
+## 2.0.0 - 2026-12-03
 
 ### Added
 - Install in Codex, Cursor and VS Code, and take a bug through to a verified
@@ -35,7 +47,7 @@ them.
 - The `contextqa` skill batches reads and writes instead of making one call per
   item (#3).
 
-## Earlier — 2026-09-29
+## Earlier - 2026-09-29
 
 - Refreshed the published skills, added the master `contextqa` skill and the
   one-step install (#1).

@@ -113,7 +113,7 @@ Every billable ContextQA call goes through this check, after the item's risk che
 6. Write the line **before** the call, one JSON object per line:
    `{"time": "<ISO time>", "epoch": <unix seconds>, "item": "<ID>", "tool": "<tool name>", "action": "<action or null>", "estimate": <credits>}`.
 7. After each item, if the user is the org owner, read the real figure as
-   [references/credits.md](references/credits.md) "Real spend" says: `manage_credits` `action="usage"`
+   [references/credits.md](references/credits.md) "Real spend" says: `get_credit_usage` `action="usage"`
    (`from_date` and `to_date` = today) rows from this run's own start time, for this run's own calls. `summary` and `usage_by_action` are org-wide and include other
    people's work; never report them as this run's spend. Members cannot read credits; say the figure
    is an estimate. Credits left come from `action="balance"` read at that moment, never from
