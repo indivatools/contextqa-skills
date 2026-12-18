@@ -37,6 +37,10 @@
     "ticket_write": "ask",
     "env_change": "ask"
   },
+  "testing": {
+    "mode": "standard",
+    "phases": null
+  },
   "credits": {
     "ceiling_per_session": 100,
     "ceiling_per_item": 40,

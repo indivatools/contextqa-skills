@@ -38,6 +38,9 @@ ContextQA tests what the environment URL serves. Check `environment.app_url_from
 - `fixed`: the shared URL does not serve this branch. Say so. Skip `cqa-run-and-verify` for this item
   and rely on PR impact or the release check.
 
+Write the commit you built from (`git rev-parse HEAD`) to the run folder (`build.txt`, one line per
+item: item, branch, commit, time). `cqa-run-and-verify` checks it before every round.
+
 Never switch branches or rebuild while a ContextQA run is in progress. It would test a different build.
 
 ## 5. Review

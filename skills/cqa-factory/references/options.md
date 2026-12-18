@@ -47,8 +47,14 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `limits.run_timeout_minutes` | number | `30` | Give up waiting on one run after this |
 | `limits.parallel_runs` | `1` or more | `1` | How many of a plan's cases run at once: the plan's `parallel_nodes`. More than 1 is safe when the cases only read the shared test user's data, or each case has its own user. The org's licence caps it |
 | `limits.ai_steps_recheck` | `true`, `false` | `true` | Make the item's own AI steps check the app again on every run (see `cqa-run-and-verify`). Sign-in prerequisites are never re-checked: the app's sign-in does not change between rounds |
+| `testing.mode` | `standard`, `full` | `standard` | `standard`: the ticket's acceptance criteria only, on Chrome. `full`: also the phases in `testing.phases`. No `testing` key = `standard`. A run can override it in the prompt ("with full testing"). See [testing-modes.md](testing-modes.md) |
+| `testing.phases` | list of `wrong_input`, `browsers`, `screen_sizes`, `api`; or `null` | `null` (all four) | The extra phases in `full` mode. Ignored in `standard` |
 
-Fixed rules the file cannot change: a person merges; a person approves destructive test actions;
+Each group (`environment`, `git`, `steps`, `testing`, `approvals`, `credits`, `limits`) is its own
+object, so later options go into their group without renaming anything. A key that is missing takes
+its default: a file written before `testing` existed runs in `standard` mode.
+
+Fixed rules the file cannot change: a person merges, whatever the scorecard's recommendation says; a person approves destructive test actions;
 nothing is pushed to the base branch.
 
 ## `environment.app_url_from`

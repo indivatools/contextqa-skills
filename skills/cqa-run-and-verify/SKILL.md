@@ -12,6 +12,14 @@ environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit cei
 
 - **Is the build live?** Open the environment URL once. No answer → fix the tunnel or preview first.
   Every test would fail for a reason that has nothing to do with the change.
+- **Is it the right build?** Before the first run of every round, confirm the URL serves this item's
+  build: with `tunnel`, the commit you built from (written to the run folder at build time) is still
+  `git rev-parse HEAD`; with `preview`, the commit the preview reports (its deployment status, or a
+  version page or header the app offers) is the branch's head. With `environment.auth_profile_id` set,
+  the profile's app URL (`manage_auth_profiles` `action="list"`) has the environment URL's host. A
+  mismatch, or a commit you cannot read, stops this item's runs with a clear message naming both
+  commits or hosts. Its tests are `blocked`; never run them on an unconfirmed build: a wrong build
+  looks like a regression (`cqa-factory` `references/testing-modes.md`, "The build under test").
 - **AI steps re-check the app** (`limits.ai_steps_recheck` true). Some generated steps are AI steps.
   By default an AI step records what it did on the first run and replays that later. In a factory the
   app changes between rounds, so make each of the **item's own** AI steps check again on every run:
@@ -83,11 +91,34 @@ says is the bug.
 
 ## 4. Fix loop
 
-- One round = fix, rebuild, re-run the failed cases (then the whole plan once at the end).
+- One round = fix, rebuild, re-run **only the cases that failed** (on the browser or screen size they
+  failed on). Any still red → next round: back to the build, without running the rest. Only when every
+  failed case passes, run the whole set once more to check the fix broke nothing else.
 - At most `limits.fix_rounds`. Still red after the last round → `needs human`. Leave the branch as it is.
 
 ## 5. Report
 
-Per acceptance criterion: `passed`, `failed` (with the failed step and evidence link) or `not run`,
+Per acceptance criterion: `passed`, `failed` (with the failed step and evidence link) or `blocked`
+(with the reason),
 each with the result id it comes from. Include rounds used, minutes taken, credits used, and every
-data repair (section 3b). Passed with 0 cases run is "not run", not "passed".
+data repair (section 3b). Passed with 0 cases run is `blocked`, not `passed`.
+In full mode, also report each phase's cases (section 6) the same way, per browser and per screen size.
+
+## 6. Full testing mode: the extra phases
+
+Only when the run's testing mode is `full` (`cqa-factory`, section 0). The phases, how each one runs,
+and which ones apply to an item are in the `cqa-factory` skill's `references/testing-modes.md`. Here:
+
+1. The item's edge and API tests may run with its acceptance tests on Chrome. Other browsers and
+   screen sizes start only when the acceptance tests pass on Chrome. Still red after the last round →
+   the phases not yet run are `blocked` (acceptance tests failed).
+2. Check the credit estimate for the phases first (`cqa-factory`, section 4, "Full mode").
+3. Run each phase's cases with `execute_test_case`: `browser` for other browsers; a `viewport_id`
+   patch, run, and patch back for screen sizes (keep `viewports.json` first, and always restore);
+   the item's edge and API tests as they are. `limits.parallel_runs` at a time when the cases only
+   read the test user's data.
+4. Read every failure with section 3. An app fix uses the same `limits.fix_rounds`; after it, re-run
+   the failed case, then the acceptance tests on Chrome once.
+5. Report each case as `passed`, `failed` or `blocked`, with its phase, browser or screen size, and
+   result id or reason. A phase that does not apply to the item is `not applicable`, one the user left
+   out is `excluded`, each with the reason.

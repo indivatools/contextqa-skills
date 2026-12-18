@@ -109,14 +109,35 @@ the real app, and a person merges. Options live in `.contextqa/factory.json` in 
 
 | Skill | Use when |
 |---|---|
-| **`cqa-factory-setup`** | Set the factory up in a repo, or change its options: which steps run, where it stops for your approval, the credit ceiling, the ContextQA environment. Checks account, workspace, environment, tracker, repo enrolment and credits read-only first, and writes `.contextqa/factory.json`. |
+| **`cqa-factory-setup`** | Set the factory up in a repo, or change its options: which steps run, where it stops for your approval, the credit ceiling, the testing mode (standard or full), the ContextQA environment. Checks account, workspace, environment, tracker, repo enrolment and credits read-only first, and writes `.contextqa/factory.json`. |
 | **`cqa-factory`** | Run the factory on a backlog (ticket ids or `.contextqa/backlog.md`): every item through the stages below, with a credit ledger, per-item stop rules and a board. Runs only when you ask for it by name. |
 | **`cqa-spec-to-tests`** | Turn a request into numbered acceptance criteria, have ContextQA generate tests from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. |
 | **`cqa-build`** | Build one item: the smallest change on a new branch, the repo's own checks, a build ContextQA can reach, a second-agent review, and a push or PR only if the options allow. |
 | **`cqa-run-and-verify`** | Run an item's tests on the real build, read the evidence for each failure, tell an app bug from a test or environment problem, fix the app in capped rounds, and report pass or fail per criterion. Never changes what a test checks. |
 | **`cqa-pr-impact-loop`** | For a pull request: the existing tests the change could break, run on the PR's own build, with failures fixed in capped rounds. "0 impacted" means nothing to run, never "safe". |
 | **`cqa-bug-loop`** | One bug from report to verified fix: reproduce it on the real app before touching code, fix it from the evidence, re-run the regression test on the fixed build, and update the ticket only if allowed. |
-| **`cqa-release-scorecard`** | After a person merges: re-run the finished items' tests once on the base branch or release environment, then a scorecard per item with evidence links and what was not covered. |
+| **`cqa-release-scorecard`** | After a person merges: re-run the finished items' tests once on the base branch or release environment, then a scorecard that opens with a GO / NO-GO recommendation, with a row per item, evidence links and what was not covered. |
+
+**Two testing modes.** You pick one at setup, and can change it for one run in the prompt.
+
+- **Standard** (the default): tests the ticket's acceptance criteria, up to 4 tests per item, on
+  Chrome. Bugs are reproduced before the fix and checked after it.
+- **Full**: standard, plus wrong input and edge cases, the same tests on the other browsers your plan
+  offers (Firefox, Safari, Edge), at a phone and a tablet screen size, and API tests for items that
+  change an API. It costs more credits (about 50 more for an item with 4 tests); the factory shows the
+  estimate and asks before going past your credit ceiling. Say "Run the ContextQA factory on ABC-12
+  with full testing" to use it once.
+
+Full mode does not test accessibility, page speed, load, security or the database: ContextQA's MCP
+server has no tool that runs them. The scorecard always lists them under "What this run does not
+cover".
+
+**GO / NO-GO.** The scorecard opens with "Recommendation: GO" only when every required test ran and
+passed on the build under test. Every test and phase gets one status: passed, failed, blocked (it
+could not run: an environment gap, the credit ceiling, a phase your plan does not offer), excluded (you
+left it out) or not applicable. Any failed or blocked required test makes it NO-GO, with the reason;
+blocked tests are listed apart from failed ones, so you can tell a product failure from a run that
+could not check. It is advice: a person still decides and merges.
 
 In Claude Code the plugin also adds a read-only `cqa-reviewer` subagent that `cqa-build` uses for the
 review.
@@ -174,6 +195,7 @@ Each skill auto-triggers on prompts matching its description, or name it:
 > /cqa-tunnel expose localhost:3000
 > /cqa-factory-setup
 > /cqa-factory ABC-12 ABC-13
+> /cqa-factory ABC-14 with full testing
 ```
 
 For `/cqa-impact` and `/cqa-debug`, **plain pasted text is a first-class

@@ -1,6 +1,6 @@
 ---
 name: cqa-factory
-description: Run the ContextQA software factory on a backlog - for each feature or bug, write the spec, get ContextQA tests from it, build the change, run the tests on the real build, run PR impact, and finish with a scorecard. Respects the customer's chosen steps, approval points and credit ceiling from .contextqa/factory.json. Use when the user says "run the factory", "/cqa-factory", "take these tickets end to end", "ship this backlog with ContextQA", or asks to build and test several items in one go.
+description: Run the ContextQA software factory on a backlog - for each feature or bug, write the spec, get ContextQA tests from it, build the change, run the tests on the real build, run PR impact, and finish with a scorecard. Respects the customer's chosen steps, approval points, credit ceiling and testing mode (standard, or full with other browsers, screen sizes, wrong-input and API checks) from .contextqa/factory.json. Use when the user says "run the factory", "/cqa-factory", "take these tickets end to end", "ship this backlog with ContextQA", or asks to build and test several items in one go.
 disable-model-invocation: true
 ---
 
@@ -20,11 +20,18 @@ backlog item, inside the limits the customer set.
    - `approvals`: where you stop and ask. `ask` = wait for the user. `auto` = go on and log it.
    - `credits`: `ceiling_per_session`, `ceiling_per_item`, `ask_above`.
    - `environment`: the ContextQA environment the tests run against, and how the app reaches it.
-3. Use only the ContextQA MCP server named in `mcp_server`. If more than one ContextQA server is
+   - `testing`: `standard` (the acceptance criteria, on Chrome) or `full` (also the phases in
+     `testing.phases`). No `testing` key = `standard`.
+3. **Testing mode for this run.** The prompt wins over the file for this run only: "with full
+   testing", "with standard testing", or "with full testing, <phase names> only". Unknown mode or
+   phase name → ask, never guess. In full mode, check each phase before any credits are spent and ask
+   about one that cannot run ([references/testing-modes.md](references/testing-modes.md), "A phase that
+   cannot run"). Write the mode and phases in force to the board header and the ledger's first line.
+4. Use only the ContextQA MCP server named in `mcp_server`. If more than one ContextQA server is
    connected, never mix them.
-4. Start a run folder: `.contextqa/runs/<YYYYMMDD-HHMM>/` with an empty `ledger.jsonl` and a
+5. Start a run folder: `.contextqa/runs/<YYYYMMDD-HHMM>/` with an empty `ledger.jsonl` and a
    `backlog.md`. The run counts as open until its `scorecard.md` is written.
-5. Unattended (`claude -p`, `codex exec`): run the permission preflight (`cqa-factory-setup`,
+6. Unattended (`claude -p`, `codex exec`): run the permission preflight (`cqa-factory-setup`,
    section 5) first. Any gap → don't start; tell the user the lines to add. Otherwise suggest the
    interactive chat: it is the default, because an `ask` point or a refused permission can then wait
    for the user instead of stopping the item.
@@ -53,7 +60,12 @@ Features and enhancements:
 | Spec and tests | `cqa-spec-to-tests` | `steps.spec`, `steps.tests` |
 | Build | `cqa-build` | `steps.build` |
 | Run on the build | `cqa-run-and-verify` | `steps.run` |
+| Full-mode phases (full mode only) | `cqa-run-and-verify`, section 6 | `testing.*` |
 | PR impact | `cqa-pr-impact-loop` | `steps.pr_impact` |
+
+In full mode, `cqa-spec-to-tests` also writes the wrong-input and API criteria, and the phases run on
+the same build after the acceptance tests pass. What each phase does, and what full mode does not
+cover: [references/testing-modes.md](references/testing-modes.md).
 
 Bugs:
 
@@ -121,6 +133,12 @@ Every billable ContextQA call goes through this check, after the item's risk che
 
 Never split one job into smaller calls to stay under `ask_above`.
 
+**Full mode.** Before an item's first billable call, print its estimate by phase
+([references/testing-modes.md](references/testing-modes.md), "Credits"). If it goes past
+`ceiling_per_item` or the run's `ceiling_per_session`, ask first (raise the ceiling for this run, drop
+phases for this item, or stop the item), even when every approval is `auto`. With no answer, never go
+past the ceiling: the phases that do not fit are `blocked` (credit ceiling).
+
 ## 5. Stop rules
 
 - Fix rounds per item: at most `limits.fix_rounds` (default 3). Still red → `needs human`, leave the branch.
@@ -157,6 +175,8 @@ less; longer waits drop the MCP connection. Call it again, or use `poll_events`.
 ## 8. When the run ends
 
 Run `cqa-release-scorecard` for the scorecard (its release check is "not run yet" unless the user says
-the PRs are merged). Then print the scorecard, the list of `needs human` items with the one action each
+the PRs are merged). Its first line is the recommendation, GO or NO-GO, from the required tests
+([references/testing-modes.md](references/testing-modes.md), "Required tests and the recommendation").
+It is advice: a person still reviews, decides and merges. Then print the scorecard, the list of `needs human` items with the one action each
 needs, and the next step for the person: review and merge the PRs, then run `/cqa-release-scorecard`
 on the merged build.

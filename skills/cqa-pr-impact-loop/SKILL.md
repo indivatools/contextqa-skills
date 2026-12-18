@@ -50,6 +50,10 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 - `preflight: null` means not checked. It is not clean.
 - Preflight findings such as a fixed URL in a step mean a green run proves nothing for that test. List them.
 - 0 impacted tests means nothing to run. Say "nothing to run", never "safe".
+- A capped or cut-short result (the analysis or the run covered only part of the change, a limit or
+  page cap was hit, or the run stopped early) is **partial**. Say "partial: <n> of <m>" and what was
+  left out. Never read it as "0 impacted" or as the full answer; the scorecard marks the impacted
+  tests it did not run as `blocked`.
 - Suggested new or updated tests are review items. Approving them changes the team's suite: that is a
   person's call. List them; don't approve them.
 

@@ -1,6 +1,6 @@
 ---
 name: cqa-factory-setup
-description: Connect this repo to ContextQA for the software factory and record the customer's choices - which steps run, where to stop for approval, the credit ceiling and which environment the tests use - in .contextqa/factory.json. Checks the account, workspace, environment, tracker, repo enrolment and credits first, read-only. Use when the user says "set up the factory", "connect ContextQA", "change my factory options", "lower my credit limit", or when cqa-factory finds no options file.
+description: Connect this repo to ContextQA for the software factory and record the customer's choices - which steps run, where to stop for approval, the credit ceiling, the testing mode (standard or full) and which environment the tests use - in .contextqa/factory.json. Checks the account, workspace, environment, tracker, repo enrolment and credits first, read-only. Use when the user says "set up the factory", "connect ContextQA", "change my factory options", "lower my credit limit", or when cqa-factory finds no options file.
 ---
 
 # Factory setup: connect, check, choose
@@ -55,6 +55,9 @@ Run these and keep the answers for the summary.
 8. **Credits.** `get_credit_usage` `action="balance"`. A permission error means the user is not the org
    owner: say that the factory can only estimate spend for them.
 9. **Local tools.** `git status` works; `gh auth status` if the user wants PRs opened.
+10. **What full testing can use here.** `get_available_devices` with `device_type="browser"` and with
+    `device_type="viewport"`. Note the browsers other than Chrome and Chromium, and whether a `MOBILE`
+    and a `TABLET` preset exist. Free and read-only.
 
 ## 3. Ask the user (one message, defaults filled in)
 
@@ -82,10 +85,23 @@ Show the defaults from your checks and ask the user to change any line:
    and who commits: the repo's own git identity (default), or a neutral name and email for the
    factory's commits (`git.author`).
 7. **Tracker** and its re-validation status.
+8. **Testing mode**: `standard` (default) or `full`. Say it in plain words:
+   - standard: tests the ticket's acceptance criteria, up to 4 tests per item, on Chrome;
+   - full: also wrong input and edge cases, the other browsers this org offers (from check 10), phone
+     and tablet screen sizes, and API checks for items that change an API. It costs more credits: about
+     50 more for an item with 4 tests (the table in `cqa-factory` `references/testing-modes.md`);
+   - full can run all four phases or only some;
+   - either way, the scorecard opens with GO or NO-GO, and a person still decides and merges;
+   - full mode still does not cover accessibility, page speed, load, security or the database: ContextQA's
+     MCP server has no tool that runs them, so the scorecard lists them as not covered;
+   - one run can use the other mode by saying so: "... with full testing" or "... with standard testing".
+   A phase check 10 found unavailable (for example only Chrome on this plan) is shown as unavailable,
+   not offered.
 
 ## 4. Write the file
 
-1. Write `.contextqa/factory.json`. No secrets in it.
+1. Write `.contextqa/factory.json`. No secrets in it. `testing.mode` and `testing.phases` from
+   question 8 (`phases` `null` = all four).
 2. Show it. Ask: commit it for the team, or keep it local? Local → add `.contextqa/` to `.git/info/exclude`.
 3. Print a checklist: each check passed or failed, and for each failure the one action that fixes it.
 

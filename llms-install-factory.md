@@ -80,7 +80,10 @@ Skills added with `npx skills`: `cqa-factory-setup`. Follow it in full:
 
 1. Its read-only checks: org and workspace, onboarding, environments, tracker, bug-reproduction
    settings, PR impact enrolment of this repository, sign-in profile, credits, local tools.
-2. Its one question message, with the defaults from the checks filled in. Wait for the answers.
+2. Its one question message, with the defaults from the checks filled in, including the testing
+   mode: standard (the ticket's acceptance criteria, on Chrome) or full (also wrong input and edge
+   cases, other browsers, phone and tablet screen sizes and API checks, for more credits). Wait for
+   the answers.
 3. Write `.contextqa/factory.json` from the answers. Ask whether to commit it for the team or keep it
    local.
 4. The permission preflight from its section 5: list each permission an unattended run would need and
@@ -101,7 +104,7 @@ Report each result on its own line:
 2. **Factory skills:** the eight are installed, or which are missing.
 3. **Project:** its path.
 4. **Options:** `.contextqa/factory.json` written, kept or not written, with the reason. The
-   environment, approval points and credit ceiling it holds.
+   environment, approval points, credit ceiling and testing mode (standard or full) it holds.
 5. **Checklist:** each failed check with the one action that fixes it.
 6. **Unattended runs:** the permission lines still missing, or "interactive only".
 
@@ -111,6 +114,9 @@ credits up to the ceiling they chose, and stops at every `ask` approval point.
 - "Run the ContextQA factory on ABC-12 and ABC-13" (ticket ids), or list items in
   `.contextqa/backlog.md` and say "Run the ContextQA factory on my backlog". Claude Code:
   `/contextqa:cqa-factory`.
+- "Run the ContextQA factory on ABC-12 with full testing" (or "with standard testing") uses that
+  testing mode for this run only. The scorecard starts with "Recommendation: GO" or "NO-GO": GO only
+  when every required test passed. It is advice; a person still decides and merges.
 - "Change my factory options" runs `cqa-factory-setup` again.
 - After a person merges the PRs: "Run the release check and scorecard for the last factory run"
   (`cqa-release-scorecard`).

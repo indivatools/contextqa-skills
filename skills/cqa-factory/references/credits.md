@@ -15,6 +15,10 @@ shows a different price model from this table, trust the server and tell the use
 | `reproduce_from_ticket` | 1 | `run_steps.web` | It saves a case and runs it once: billed as one web run |
 | `manage_bug_reproduction` `action="trigger"` or `submit_info` | 15 | bug reproduction | The ticket pipeline (analysis plus run). A re-run of a finished reproduction can cost less; budget 15 |
 | `execute_test_case` | 1 per case | `run_steps.web` | Web. Prerequisites are included. The ledger may charge more at the start and refund the rest; read the net. Mobile costs more: read `action="actions"` |
+| `execute_test_case` with `browser` (full mode, `browsers`) | 2 per case per browser | `run_steps.web` | The unit counts steps run, the sign-in prerequisite included: 2 per run for a generated test with a sign-in prerequisite (18 Dec) |
+| `execute_test_case` after a `viewport_id` change (full mode, `screen_sizes`) | 2 per case per size | `run_steps.web` | Same as above. The `manage_test_case` patch itself is free |
+| `execute_test_case` on an API test (full mode, `api`) | 1 per case | `run_steps.api` | Read `action="actions"` if the org's price differs |
+| `create_test_case`, `generate_tests_from_swagger` | 0 | none | Writing a test is free; running it is not |
 | `execute_test_plan`, `rerun_test_plan` | 1 per case in the plan | `run_steps.web` | Count the cases first |
 | `verify_bug_fix` | 1 | `run_steps.web` | Re-runs one regression test |
 | `manage_pr_impact` `action="trigger"` | 10 per analysis | `pr_impact` | One pull-request analysis |
@@ -44,3 +48,6 @@ agent in the org for the same days. Never report them as this run's spend. Inste
 A two-item run (one enhancement with 3 tests, one bug), 28 Nov: 20 (generation) + 1
 (reproduction) + 3 (plan) + 1 (verify) = 25 for the factory session, and 4 for the release check
 (regression test + plan). The estimate from this table was 25 + 4; the ledger said the same.
+
+Full testing mode adds runs, not generations: the per-phase estimate is in
+[testing-modes.md](testing-modes.md) "Credits".

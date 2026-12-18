@@ -33,6 +33,15 @@ Write `specs/<ID>.md`:
   Missing seed data is a question for the user, not a change you make: never add records to the
   environment yourself (`cqa-build`, section 3).
 
+**Full testing mode** (`cqa-factory`, section 0; details in its `references/testing-modes.md`):
+- `wrong_input` in force and the item has an input → add `AC-E1` ...: for each input, what the app
+  must do with an empty value, one that is too long, the wrong format, and the boundary values.
+- `api` in force and the item adds or changes an HTTP endpoint → add `AC-A1` ...: method, path,
+  input, and the expected status and response fields.
+- A phase that does not apply to the item → one line "Does not apply: <phase>, because ...".
+Expected results come from the request, the code (its existing validation) or the user, the same as
+any criterion.
+
 Use only what the request says. A missing detail becomes a question, not an invented criterion.
 Flag lines nobody can test ("fast", "works well", "user friendly") and propose a testable version.
 
@@ -54,6 +63,8 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
        prerequisite: the sign-in is added separately." Without it, "Sign in as the test user from the
        environment."
      - the Testability lines: which existing data to use, and how each value is entered.
+     - full mode with `AC-E` criteria: those criteria after the acceptance criteria, and the line "Also
+       write one test for each AC-E criterion, named 'Edge: <criterion>'." Same generation, no second call.
      - one line on how to check, to keep the checks few. Each check in an AI step costs one model round
        trip (16 to 22 s), and generation still writes one check per field even with this line (one of
        our runs: 8 actions in 176 s), so it trims repeats, not the per-field cost: "In each test, check only what its criterion says, each value once, with
@@ -73,7 +84,9 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
 ## 4. Keep the right tests
 
 - Map each generated test to the criterion it checks. Keep at most `limits.max_tests_per_item`.
-  Prefer one test per criterion.
+  Prefer one test per criterion. In full mode, keep up to that many more for the `AC-E` criteria.
+- Full mode with `AC-A` criteria: make the API tests now (`cqa-factory` `references/testing-modes.md`,
+  "API checks"), one per criterion, and show them in the same table.
 - Discard tests that check nothing in the spec. Say which and why.
 - A criterion with no test is a gap. List it.
 - `approvals.tests` is `ask` → show the table (criterion → test name and id) and wait.
@@ -114,10 +127,13 @@ To check the profile before the first run: `manage_auth_profiles` `action="statu
 
 ## Output
 
-A table: criterion → test case id → status (`kept`, `gap`). Write it into `specs/<ID>.md` too.
+A table: criterion → test case id → phase (`acceptance`, `wrong_input`, `api`) → status (`kept`,
+`gap`). Write it into `specs/<ID>.md` too.
 
 ## Rules
 
 - You never write or edit the steps of a ContextQA test in this stage. ContextQA writes them. Swapping
   the login prerequisite for the sign-in case (section 4b) is the one change you make, and you report it.
+  The exception is full mode's API tests, which you write from the `AC-A` criteria when ContextQA has no
+  OpenAPI file to generate them from; you show them at the `tests` approval point.
 - Never put credentials into the spec or the chat. Point to the environment's parameters instead.

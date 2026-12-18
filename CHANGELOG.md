@@ -5,6 +5,31 @@ guides. The MCP server's tools are served from `https://mcp.contextqa.com/mcp`
 and change on their own schedule; this file notes where the plugin's docs follow
 them.
 
+## 2.2.0 - 2026-12-18
+
+### Added
+- AI Software Factory: two testing modes. `standard` (the default, unchanged)
+  tests the ticket's acceptance criteria on Chrome. `full` also runs wrong-input
+  and edge-case tests, the acceptance tests on the other browsers the org
+  offers, at a phone and a tablet screen size, and API tests for items that
+  change an API. Setup asks once (`testing.mode` and `testing.phases` in
+  `.contextqa/factory.json`); a run can override it in the prompt ("with full
+  testing"). Full mode shows its extra credits up front and asks before going
+  past the credit ceiling. See `skills/cqa-factory/references/testing-modes.md`.
+- The factory scorecard now opens with "Recommendation: GO" or "NO-GO". GO only
+  when every required test passed on the confirmed build under test. Every test
+  and phase gets one status (passed, failed, blocked, excluded, not applicable)
+  with a run link or a reason; any failed or blocked required test is NO-GO,
+  and blocked tests are listed apart from failed ones. A person still decides
+  and merges.
+- Before each round, the factory checks the environment serves the item's own
+  build (and the auth profile's host matches); a mismatch stops the run instead
+  of testing the wrong build.
+- Fix rounds re-run only the failed cases first, and the whole set once at the
+  end. A capped PR impact result is reported as partial, never as "0 impacted".
+- The scorecard always lists what ContextQA's MCP server cannot run:
+  accessibility, page speed, load, security, database contents and real devices.
+
 ## 2.1.2 - 2026-12-17
 
 ### Changed
