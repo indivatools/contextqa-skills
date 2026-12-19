@@ -25,26 +25,31 @@
       "interface": {
         "displayName": "ContextAI",
         "shortDescription": "Test AI and voice agents",
-        "longDescription": "ContextAI tests the AI agents and voice agents you already run: chatbots on a custom HTTP endpoint, Salesforce Agentforce, Amazon Bedrock and Lex, Amazon Connect, Azure, Snowflake Cortex, or a real phone number. Ask ChatGPT to set up an evaluation from your spec, generate test conversations with personas, run them against your agent, and explain where it fails, with the judges' reasoning for each failing case.\n\nWhat the tools can change: they create, update and archive evaluation data in your workspace (archive is reversible; nothing is deleted for good). A run sends test conversations to the agent you choose, which may act in your own systems, and a voice agent run places real phone calls. Runs, generation and answer scoring spend your workspace credits. No tool sends email or chat messages, changes members or access, or handles payments, and no tool accepts a secret: keys and passwords are entered in the ContextAI web app.\n\nContextAI is part of ContextQA and uses the same account and sign in as the ContextQA app for app test automation.",
+        "longDescription": "ContextAI tests the AI agents and voice agents you already run, before your customers find the problems. It works with chatbots on a custom HTTPS or WebSocket endpoint, Salesforce Agentforce, Amazon Bedrock and Lex, Amazon Connect, Microsoft Copilot Studio, Snowflake Cortex, and agents behind a real phone number.\n\nWho it is for: teams that build or run customer facing AI agents, such as contact center, support and product teams, and the QA engineers who sign off on releases.\n\nWhat you can do from ChatGPT:\n- Set up an evaluation from a spec or policy: use cases, personas, behaviors and the metrics a reply is scored on.\n- Generate test conversations, including multi turn and adversarial ones, and review or edit them.\n- Run a project against the agent you choose and follow the run to completion.\n- Read results: the pass rate, which cases failed and why, each judge's reasoning, and one case's full conversation.\n- Compare two runs to see what got better or worse, open the run report, and check credit usage.\n\nWhat the tools can change: they create, update and archive evaluation data in your workspace (archive is reversible; nothing is deleted for good). A run sends test conversations to the agent you choose, which may act in your own systems, and a voice agent run places real phone calls. Runs, generation and answer scoring spend your workspace credits. No tool sends email or chat messages, changes members or access, or handles payments, and no tool accepts a secret: keys and passwords are entered in the ContextAI web app.\n\nLimitations: you need a ContextAI account and a workspace with an agent connected in the web app. Connections, knowledge bases and secrets are set up in the web app, not in chat. Call recordings and audio are available in the web app only.\n\nContextAI is part of ContextQA and uses the same account and sign in as ContextQA app test automation.",
         "developerName": "ContextQA",
         "category": "Developer Tools",
         "capabilities": [
-          "Inspect evaluation projects",
-          "Prepare agent test coverage",
-          "Run selected evaluations",
-          "Read evaluation results"
+          "Set up agent evaluations from a spec or policy",
+          "Generate test conversations with personas",
+          "Run evaluations against chat and voice agents",
+          "Explain failures with judge reasoning",
+          "Read one case's full conversation and verdicts",
+          "Compare two runs for regressions",
+          "Open run reports and check credit usage"
         ],
         "websiteURL": "https://contextqa.com/ship-voice/",
         "supportURL": "https://contextqa.com/contact-us/",
         "privacyPolicyURL": "https://contextqa.com/privacy-policy/",
         "termsOfServiceURL": "https://contextqa.com/terms-and-conditions/",
         "defaultPrompt": [
-          "List my ContextAI projects and their agents.",
-          "Generate 20 test cases for my refunds use case.",
-          "Run my project and explain the worst failures."
+          "List my ContextAI projects and the agent each one tests.",
+          "Generate 20 test cases for the refunds use case in my project.",
+          "Run my project, then explain the three worst failures."
         ],
         "composerIcon": "./assets/icon.png",
-        "logo": "./assets/icon.png"
+        "logo": "./assets/icon.png",
+        "brandColor": "#6366F1",
+        "brandColorDark": "#A5B4FC"
       },
       "review": {
         "test_cases": {
