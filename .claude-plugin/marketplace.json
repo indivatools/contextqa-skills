@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "contextqa",
-  "description": "ContextQA agent skills and the hosted ContextQA MCP server, in one install.",
+  "description": "ContextQA agent skills and hosted MCP servers: app test automation (contextqa) and AI and voice agent evaluation (contextai). One account and one sign in for both.",
   "owner": {
     "name": "ContextQA",
     "url": "https://contextqa.com"
@@ -13,6 +13,13 @@
       "category": "testing",
       "description": "Author, run and debug ContextQA test cases from your agent, and run the AI Software Factory. Bundles twenty-three skills and wires up the hosted ContextQA MCP server.",
       "homepage": "https://github.com/indivatools/contextqa-skills"
+    },
+    {
+      "name": "contextai",
+      "source": "./plugins/contextai",
+      "category": "testing",
+      "description": "Set up, run and read AI and voice agent evaluations in ContextAI. Bundles four skills and wires up the hosted ContextAI MCP server. Same ContextQA account and sign in.",
+      "homepage": "https://github.com/indivatools/contextqa-skills/tree/main/plugins/contextai"
     }
   ]
 }

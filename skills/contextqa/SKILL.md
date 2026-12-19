@@ -23,6 +23,14 @@ connection, ~87 tools, live against a real tenant.
 Every call in this skill mutates or reads a real customer workspace. There is no
 sandbox mode. Orient before you write.
 
+## The AI agent inside the app: ContextAI
+
+When the thing to test is an AI agent, chatbot or phone voice agent rather than
+the app around it, that is ContextAI, on its own MCP server
+(`https://ai.contextqa.com/api/mcp`) with the same account and sign in. Use the
+`contextai` plugin's skills for it, and `contextqa-platform-e2e` to test the app
+and its agent together.
+
 ## Read the live skills — they are the source of truth
 
 **The MCP server ships its own skill catalogue and serves whatever version it is

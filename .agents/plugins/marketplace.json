@@ -1,11 +1,31 @@
 {
   "name": "contextqa",
-  "interface": { "displayName": "ContextQA" },
+  "interface": {
+    "displayName": "ContextQA"
+  },
   "plugins": [
     {
       "name": "contextqa",
-      "source": { "source": "local", "path": "./" },
-      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "contextai",
+      "source": {
+        "source": "local",
+        "path": "./plugins/contextai"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Productivity"
     }
   ]
