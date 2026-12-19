@@ -3,7 +3,14 @@
   "mcpServers": {
     "contextai": {
       "type": "streamable-http",
-      "url": "https://ai.contextqa.com/api/mcp"
+      "url": "https://ai.contextqa.com/api/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth"
+          }
+        }
+      }
     }
   }
 }
