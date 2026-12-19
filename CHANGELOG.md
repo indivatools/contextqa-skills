@@ -5,6 +5,16 @@ guides. The MCP server's tools are served from `https://mcp.contextqa.com/mcp`
 and change on their own schedule; this file notes where the plugin's docs follow
 them.
 
+## Unreleased
+
+### Added
+- `plugins/contextai`: a second plugin, `contextai` 1.0.0, for ContextAI (AI and
+  voice agent evaluation). Four skills (`contextai`, `contextai-evaluate`,
+  `contextai-results`, `contextqa-platform-e2e`) and the hosted ContextAI MCP
+  server at `https://ai.contextqa.com/api/mcp`. Listed in both marketplaces.
+- README section linking the two plugins as one platform (one account, one sign
+  in).
+
 ## 2.1.2 - 2026-12-17
 
 ### Changed

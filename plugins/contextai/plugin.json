@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "contextai",
+  "version": "1.0.0",
+  "description": "Set up, run and read AI and voice agent evaluations in ContextAI from your agent: use cases, test cases, personas, metrics, judges and runs, with the hosted ContextAI MCP server. Its tools can create, change and archive workspace data, start runs that call your agent under test (voice runs place real phone calls) and spend credits, and make live test calls to the endpoints you configure. No tool deletes for good, sends email or chat messages, takes payments or accepts secrets. See the README for the full list.",
+  "author": {
+    "name": "ContextQA",
+    "url": "https://contextqa.com"
+  },
+  "homepage": "https://contextqa.com/ship-agents/",
+  "repository": "https://github.com/indivatools/contextqa-skills",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://contextqa.com/privacy-policy/",
+  "keywords": [
+    "ai-agents",
+    "voice-agents",
+    "evaluation",
+    "llm-judge",
+    "testing",
+    "contextai",
+    "contextqa"
+  ]
+}

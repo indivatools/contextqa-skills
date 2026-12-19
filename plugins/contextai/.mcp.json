@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "contextai": {
+      "type": "http",
+      "url": "https://ai.contextqa.com/api/mcp"
+    }
+  }
+}

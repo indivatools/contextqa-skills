@@ -67,6 +67,18 @@ completes.
 Run `/cqa-init` once to confirm everything is wired, then `/cqa-factory-setup` in a repo to set up
 the factory there.
 
+## Test the AI agent too: ContextAI
+
+ContextAI, the ContextQA product for testing AI agents and voice agents, ships
+as a second plugin in this marketplace:
+[`plugins/contextai`](plugins/contextai/README.md). It uses the same account and
+the same SSO sign in, so the app (here) and the agent inside it (ContextAI) can
+be tested as one release check.
+
+```bash
+claude plugin install contextai@contextqa
+```
+
 ## What's in the box
 
 **Start here.**
