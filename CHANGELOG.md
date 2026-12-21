@@ -25,6 +25,9 @@ them.
   2.1.2 said no tool posts by itself, which was wrong.
 - Each `plugin.json` description is one line. The full description of the
   plugin and of the MCP server's tools is in the README.
+- The plugin descriptions in `.claude-plugin/marketplace.json` and
+  `.factory-plugin/marketplace.json`, and the Claude marketplace's own
+  description, are one sentence each.
 
 ## 2.1.2 - 2026-12-17
 
