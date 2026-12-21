@@ -15,6 +15,17 @@ them.
 - README section linking the two plugins as one platform (one account, one sign
   in).
 
+## 2.1.3 - 2026-12-21
+
+### Changed
+- README "What the MCP server's tools can do": name the two tools that post
+  on their own. `manage_bug_reproduction` comments its verdict on the Linear,
+  Jira or ClickUp ticket; `manage_pr_impact` posts its verdict on the pull
+  request and its settings turn the PR comment and GitHub check on or off.
+  2.1.2 said no tool posts by itself, which was wrong.
+- Each `plugin.json` description is one line. The full description of the
+  plugin and of the MCP server's tools is in the README.
+
 ## 2.1.2 - 2026-12-17
 
 ### Changed

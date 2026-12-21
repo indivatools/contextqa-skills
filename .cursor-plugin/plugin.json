@@ -1,7 +1,7 @@
 {
   "name": "contextqa",
-  "version": "2.1.2",
-  "description": "Author, run and debug ContextQA test cases from your agent, and run the AI Software Factory: spec, tests, build, run, PR impact, bug fixes and a scorecard. Twenty-three skills plus the hosted ContextQA MCP server. Its tools can create, change and delete workspace data, start runs that spend credits, send invites and run notifications, and connect or disconnect integrations. No tool takes payments or passwords. See the README for the full list.",
+  "version": "2.1.3",
+  "description": "Author, run and debug ContextQA test cases from your agent, and run the AI Software Factory, with the hosted ContextQA MCP server.",
   "author": {
     "name": "ContextQA",
     "url": "https://contextqa.com"
