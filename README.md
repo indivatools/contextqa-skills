@@ -67,6 +67,18 @@ completes.
 Run `/cqa-init` once to confirm everything is wired, then `/cqa-factory-setup` in a repo to set up
 the factory there.
 
+## Test the AI agent too: ContextAI
+
+ContextAI, the ContextQA product for testing AI agents and voice agents, ships
+as a second plugin in this marketplace:
+[`plugins/contextai`](plugins/contextai/README.md). It uses the same account and
+the same SSO sign in, so the app (here) and the agent inside it (ContextAI) can
+be tested as one release check.
+
+```bash
+claude plugin install contextai@contextqa
+```
+
 ## What's in the box
 
 **Start here.**
@@ -163,9 +175,19 @@ sign in to, with your own permissions. Besides reading, its tools can:
 - **Change access:** connect or disconnect your Linear, Jira, GitHub, GitLab or
   Slack account (`manage_integrations`), and change organisation settings
   (`manage_organization_settings`).
-- **Publish:** no tool posts to your tracker, pull request or chat by itself.
-  `format_run_comment` and `format_fix_report` only return the comment text
-  for you or your agent to post.
+- **Publish to your tracker and pull requests:**
+  - `manage_bug_reproduction` (actions `trigger` and `submit_info`) starts a
+    reproduction that posts a comment with its verdict on the Linear, Jira or
+    ClickUp ticket. Both actions ask for `confirm=true` first. Its settings
+    (`update_settings`) also choose which ticket labels start a reproduction,
+    and each one posts a comment the same way.
+  - `manage_pr_impact` analyses a pull request on an enrolled GitHub or GitLab
+    repository and posts the verdict on the pull request. Its settings
+    (`update_settings`) turn the pull request comment (`postPrComment`) and the
+    GitHub check (`postGhCheck`) on or off; `register_repo` and `remove_repo`
+    enrol a repository or take it off.
+  - `format_run_comment` and `format_fix_report` post nothing. They return the
+    comment text for you or your agent to post.
 - **Payments:** none. `get_credit_usage` only reads your credit balance and
   usage. No tool lists plans, returns a checkout, top-up or billing link, or
   charges anything. `manage_credit_budget` sets or clears a spending cap on

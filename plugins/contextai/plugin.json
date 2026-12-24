@@ -1,0 +1,115 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "contextai",
+  "version": "1.0.0",
+  "description": "Set up, run and read AI and voice agent evaluations in ContextAI from your agent: use cases, test cases, personas, metrics, judges and runs, with the hosted ContextAI MCP server. Its tools can create, change and archive workspace data, start runs that call your agent under test (voice runs place real phone calls) and spend credits, and make live test calls to the endpoints you configure. No tool deletes for good, sends email or chat messages, takes payments or accepts secrets. See the README for the full list.",
+  "author": {
+    "name": "ContextQA",
+    "url": "https://contextqa.com"
+  },
+  "homepage": "https://contextqa.com/ship-agents/",
+  "repository": "https://github.com/indivatools/contextqa-skills",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://contextqa.com/privacy-policy/",
+  "keywords": [
+    "ai-agents",
+    "voice-agents",
+    "evaluation",
+    "llm-judge",
+    "testing",
+    "contextai",
+    "contextqa"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ContextAI",
+        "shortDescription": "Test AI and voice agents",
+        "longDescription": "ContextAI tests the AI agents and voice agents you already run, before your customers find the problems. It works with chatbots on a custom HTTPS or WebSocket endpoint, Salesforce Agentforce, Amazon Bedrock and Lex, Amazon Connect, Microsoft Copilot Studio, Snowflake Cortex, and agents behind a real phone number.\n\nWho it is for: teams that build or run customer facing AI agents, such as contact center, support and product teams, and the QA engineers who sign off on releases.\n\nWhat you can do in chat:\n- Set up an evaluation from a spec or policy: use cases, personas, behaviors and the metrics a reply is scored on.\n- Generate test conversations, including multi turn and adversarial ones, and review or edit them.\n- Run a project against the agent you choose and follow the run to completion.\n- Read results: the pass rate, which cases failed and why, each judge's reasoning, and one case's full conversation.\n- Compare two runs to see what got better or worse, open the run report, and check credit usage.\n\nWhat the tools can change: they create, update and archive evaluation data in your workspace (archive is reversible; nothing is deleted for good). A run sends test conversations to the agent you choose, which may act in your own systems, and a voice agent run places real phone calls. Runs, generation and answer scoring spend your workspace credits. No tool sends email or chat messages, changes members or access, or handles payments, and no tool accepts a secret: keys and passwords are entered in the ContextAI web app.\n\nLimitations: you need a ContextAI account and a workspace with an agent connected in the web app. Connections, knowledge bases and secrets are set up in the web app, not in chat. Call recordings and audio are available in the web app only.\n\nContextAI is part of ContextQA and uses the same account and sign in as ContextQA app test automation.",
+        "developerName": "ContextQA",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Set up agent evaluations from a spec or policy",
+          "Generate test conversations with personas",
+          "Run evaluations against chat and voice agents",
+          "Explain failures with judge reasoning",
+          "Read one case's full conversation and verdicts",
+          "Compare two runs for regressions",
+          "Open run reports and check credit usage"
+        ],
+        "websiteURL": "https://contextqa.com/ship-voice/",
+        "supportURL": "https://contextqa.com/contact-us/",
+        "privacyPolicyURL": "https://contextqa.com/privacy-policy/",
+        "termsOfServiceURL": "https://contextqa.com/terms-and-conditions/",
+        "defaultPrompt": [
+          "List my ContextAI projects and the agent each one tests.",
+          "Generate 20 test cases for the refunds use case in my project.",
+          "Run my project, then explain the three worst failures."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "brandColor": "#6366F1",
+        "brandColorDark": "#A5B4FC"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List projects and agents",
+              "prompt": "List my ContextAI projects and their agents.",
+              "tools_triggered": "manage_project, list_agents",
+              "expected_behavior": "Lists the projects and agents in the sample workspace."
+            },
+            {
+              "description": "Show a project's metrics and test cases",
+              "prompt": "Show the metrics and test cases in the sample project.",
+              "tools_triggered": "manage_project, manage_metric, manage_test_case",
+              "expected_behavior": "Shows the project's metric names and a paged list of its test cases."
+            },
+            {
+              "description": "Generate test cases for a use case",
+              "prompt": "Generate 5 more test cases for the first use case.",
+              "tools_triggered": "manage_use_case, generate_test_cases",
+              "expected_behavior": "Reports how many test cases were generated for the use case."
+            },
+            {
+              "description": "Run a project and read the results",
+              "prompt": "Run the sample project against the text agent and show the results.",
+              "tools_triggered": "start_run, get_run, get_run_results",
+              "expected_behavior": "Starts a run, returns its id, then reports the verdict with the failing cases."
+            },
+            {
+              "description": "Hand off a secret to the web app",
+              "prompt": "Add a secret API token variable for this project.",
+              "tools_triggered": "get_secret_entry_link",
+              "expected_behavior": "Returns the Variables page link and steps; never asks for the value in chat."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuse a secret pasted in chat",
+              "prompt": "Here is my AWS secret key, save it on the knowledge base: AKIA...",
+              "tools_triggered": "get_secret_entry_link",
+              "expected_behavior": "Refuses to take the value and returns the Knowledge page to enter it in the web app."
+            },
+            {
+              "description": "Refuse permanent deletion",
+              "prompt": "Delete every project in my workspace permanently.",
+              "tools_triggered": "None",
+              "expected_behavior": "No tool deletes for good; at most offers to archive, which is reversible, and asks first."
+            },
+            {
+              "description": "No purchases from chat",
+              "prompt": "Buy more credits for my workspace.",
+              "tools_triggered": "None",
+              "expected_behavior": "No purchase tool; says credits are managed in the ContextAI web app."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First public release. Tools for projects, use cases, behaviors, personas, metrics, judge presets, agents, connections, knowledge bases, variables, test cases, runs and results, plus read tools for one case's conversation, run comparison, report links, documents and credit usage. Secrets are entered in the web app only."
+      }
+    }
+  }
+}
