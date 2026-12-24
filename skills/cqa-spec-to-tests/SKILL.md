@@ -5,6 +5,10 @@ description: Turn a feature request or ticket into numbered acceptance criteria,
 
 # Spec → requirements → ContextQA tests
 
+**Standard testing does not use this skill**: it writes plain steps itself (`cqa-factory`
+`references/fast-path.md`), which run 4 to 5 times faster. Use this one for full testing, when the user asks for generated
+tests, or when you cannot read the app's code.
+
 Goal: every acceptance criterion has a ContextQA test before the code is written, so "done" can be
 checked. Options come from `.contextqa/factory.json` (`steps.spec`, `steps.tests`,
 `approvals.spec`, `approvals.tests`, `limits.max_tests_per_item`, credit ceiling).
@@ -29,6 +33,8 @@ Write `specs/<ID>.md`:
   - *Brief states*: a state that lasts a moment ("Thinking...", a spinner, a toast). Name the way
     the app already offers to hold it still (a slow test endpoint, a flag); none → the criterion is a
     gap, not a test.
+  - *Late work*: a job, queue or AI call that changes the record after the save. Write the final state and the longest time it may take
+    (`cqa-factory` `references/behind-the-page.md`, section 3).
 
   Missing seed data is a question for the user, not a change you make: never add records to the
   environment yourself (`cqa-build`, section 3).
@@ -52,6 +58,9 @@ deleting data the user did not ask to delete, secrets) → mark it `needs human`
 
 ## 3. Ask ContextQA for tests
 
+**Is there a page to test?** ContextQA generates tests for screens only. A change with no screen is refused and still costs the 20 credits:
+don't call the generator, write API tests (`cqa-factory` `references/behind-the-page.md`, section 4).
+
 Check the credit ceiling first (about 20 credits for one generation; the `cqa-factory` skill has the rule).
 
 1. `generate_tests_from_requirements` with:
@@ -63,6 +72,10 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
        prerequisite: the sign-in is added separately." Without it, "Sign in as the test user from the
        environment."
      - the Testability lines: which existing data to use, and how each value is entered.
+     - what you found when you looked (`cqa-factory` `references/go-card.md`, section 1), under the heading "What we know about the app": the
+       address every test opens and that it is this change's build, the role to use, the exact screen texts, and the names of existing tests that already
+       cover something, with "don't write these again". Generation does not look at any of this itself. The tool has an
+       `additional_context` input → put this part there instead.
      - full mode with `AC-E` criteria: those criteria after the acceptance criteria, and the line "Also
        write one test for each AC-E criterion, named 'Edge: <criterion>'." Same generation, no second call.
      - one line on how to check, to keep the checks few. Each check in an AI step costs one model round
@@ -151,7 +164,7 @@ A table: criterion → test case id → phase (`acceptance`, `wrong_input`, `api
 
 ## Rules
 
-- You never write or edit the steps of a ContextQA test in this stage. ContextQA writes them. Swapping
+- You never write or edit the steps of a **generated** test in this stage. ContextQA writes them. Swapping
   the login prerequisite for the sign-in case (section 4b) is the one change you make, and you report it.
   The exception is full mode's API tests, which you write from the `AC-A` criteria when ContextQA has no
   OpenAPI file to generate them from; you show them at the `tests` approval point.

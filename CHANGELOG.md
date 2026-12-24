@@ -8,6 +8,38 @@ them.
 ## Unreleased
 
 ### Added
+- **Say it in one sentence.** The factory starts from plain words ("fix this with ContextQA: ..."), a ticket or a screenshot, with no command and no
+  setup file first. The settings it needs are found in the repo and put on the same card as the request.
+- **Look first, then one "go".** Before anything is built, run or paid for, the agent looks at the code, the existing tests, the running app and the
+  address, and shows one card: what it understood, each check as "do this, see this", where, on which build, with which data, the risk and the cost.
+  One "go" covers what the card shows. A backlog gets one card too, so you can say "go" and leave.
+- **A proof page.** Every run ends with one page: the bug on video, the fix on video, each check with its run, and what nobody checked. A script
+  decides "Done" from the run results; a failed step, a run of another build, or a bug that was never seen makes it "Not proven".
+- **Tests that guard the next change.** Tests of finished items are remembered with the files they protect. The next item runs the ones it could
+  break, and reports it when something that worked stopped working.
+
+### Fixed
+- Enabling a repository for PR impact costs 1,000 credits, not 70.
+- A change with no screen no longer goes to test generation, which refuses it and still charges 20 credits.
+- API checks no longer depend on the Swagger import.
+
+### Changed
+- The second-agent review comes before the test runs, and a pass only counts for the build it ran on.
+- The factory's standard testing is now a fast path: one short guide instead of six stage skills, plain test steps
+  written from the app's code instead of AI steps, the old build tested while the agent codes, tests started
+  together, and one long wait instead of many status checks. In our own measurement the same check took 34 to 39 s instead of 295 s.
+- Work matches the item: a small fix gets one test run on the old and the new build; a large feature gets several tests
+  and a second-agent review.
+- The factory reuses what exists: one shared sign-in, existing cases and locators, kept in `.contextqa/reuse.json`.
+- Every item ends with a short receipt that says what ContextQA caught, or "nothing", with time and credits.
+- Credit estimates corrected: plain steps cost 1 credit per 4 steps, sign-in steps included.
+- Generated tests stay available for full testing and on request.
+- Changes behind the page get their own checks: the other services a build calls are checked before the first run, the server log is
+  read after every run (a pass too), "a service the build calls" is its own failure reason, work that finishes after the save is checked in its
+  final state, and a change with no page gets API tests in standard testing, bugs included.
+- The reviewer looks for errors that are only logged while the user is told it worked.
+
+### Added
 - `plugins/contextai`: a second plugin, `contextai` 1.0.0, for ContextAI (AI and
   voice agent evaluation). Four skills (`contextai`, `contextai-evaluate`,
   `contextai-results`, `contextqa-platform-e2e`) and the hosted ContextAI MCP

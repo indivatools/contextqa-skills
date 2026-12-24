@@ -225,7 +225,8 @@ Each skill auto-triggers on prompts matching its description, or name it:
 > /cqa-impact PR #142
 > /cqa-bug-hunter https://staging.myapp.com
 > /cqa-tunnel expose localhost:3000
-> /cqa-factory-setup
+> Fix this with ContextQA: after I edit a note, the old topic stays
+> Take ABC-12, ABC-13 and ABC-15 tonight and show me the proof in the morning
 > /cqa-factory ABC-12 ABC-13
 > /cqa-factory ABC-14 with full testing
 ```

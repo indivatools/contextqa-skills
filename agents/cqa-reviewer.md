@@ -14,6 +14,12 @@ Input: the path to the spec (`specs/<ID>.md`) and the branch name.
 3. Check, in order:
    - Does every criterion have code that meets it?
    - Is anything changed that the spec does not ask for?
+   - What else uses the changed code? Search for every caller. Name each screen or flow that now behaves differently and is
+     not in the spec, with the steps a user would take to see it.
+   - What about the other state: off and on, empty, several items, an old record without the new field, after a reload,
+     another kind of user, two fast clicks? Report only a problem you can point to in the code.
+   - Can something fail while the user is told it worked? Look in the changed flow for an error that is only logged or ignored, a success
+     answer sent before the work is done, and a value from another service that is dropped when its answer is empty or late.
    - Are there secrets, `.env` files or local data files in the diff?
    - Does the repo's own style hold (naming, tests next to similar tests)? Its rules are in `AGENTS.md`,
      `CLAUDE.md`, `CONTRIBUTING.md` and the practice skills in `practices.folder`, when they exist.

@@ -67,6 +67,9 @@ fall back to authoring by hand (Step 4). `generate_tests_from_linear_ticket`,
 `reproduce_from_ticket` and the n8n path use different backends and are not
 affected.
 
+**A swagger or excel import that answers with a server error** (some ContextQA versions have no route for it) → don't try again. Read the file
+yourself and write the cases: `create_test_case` with `test_type="API_TESTCASE"` for endpoints, plain steps for rows.
+
 **Public-URL constraint.** The swagger / figma / video tools fetch the URL
 server-side. A private GitHub raw URL returns 404 — host it publicly or pass a
 local path.

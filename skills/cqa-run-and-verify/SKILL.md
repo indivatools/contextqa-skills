@@ -8,6 +8,8 @@ description: Run an item's ContextQA tests on the real build, wait for the resul
 Input: the item's test plan (or test cases) from `cqa-spec-to-tests`, and a build that the
 environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit ceiling, `environment.*`.
 
+Plain-step cases you wrote yourself on the fast path: `cqa-factory` `references/fast-path.md`, section 7, is all you need.
+
 ## 1. Before the first run
 
 - **Is the build live?** Open the environment URL once. No answer → fix the tunnel or preview first.
@@ -20,6 +22,8 @@ environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit cei
   mismatch, or a commit you cannot read, stops this item's runs with a clear message naming both
   commits or hosts. Its tests are `blocked`; never run them on an unconfirmed build: a wrong build
   looks like a regression (`cqa-factory` `references/testing-modes.md`, "The build under test").
+- **Do the services it calls accept it?** The item changes server code or a flow that calls another service → check each of them
+  first, and note the time the round starts (`cqa-factory` `references/behind-the-page.md`, sections 1 and 2).
 - **AI steps re-check the app** (`limits.ai_steps_recheck` true). Some generated steps are AI steps.
   By default an AI step records what it did on the first run and replays that later. In a factory the
   app changes between rounds, so make each of the **item's own** AI steps check again on every run:
@@ -32,7 +36,7 @@ environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit cei
 - **Signed in?** With `environment.sign_in_case_id` set, check that each test's first prerequisite is
   that case (`cqa-spec-to-tests`, section 4b). A test that still has the AI-agent login spends about
   2 minutes on it per run.
-- **Credits.** Count the cases. Check the ceiling (one credit per web case; the `cqa-factory` skill has the rule).
+- **Credits.** Count the steps. Check the ceiling (1 credit per 4 plain steps, 1 per AI step; the `cqa-factory` skill has the rule).
 
 ## 1b. Run the tests on the old code first
 
@@ -87,6 +91,7 @@ Decide, from the evidence only:
 | The test expects something the spec does not say, or clicks the wrong thing | **Test wrong.** Run it once more as is (AI steps can vary). Same failure → `needs human`, with the reason |
 | Blank page, cannot reach the site, sign-in failed for every case | **Environment.** Fix the tunnel, preview or test user. Not a fix round |
 | The test user's data was changed by another item's run (for example a bug verify saved a value this branch still rejects) | **Test data.** Not this change's fault and not a fix round. Say which run changed what; it is re-checked on the merged build |
+| A service the build calls refused or failed a call (AI, storage, mail, a queue, another backend). The server log or a failed request says so; the page may only show an old or empty value | **A service the build calls.** Not the page and not the test. This build sends the wrong thing or has the wrong setting → **App wrong**, fix it. The service is down, or its own settings refuse this environment → `blocked`, with the service's words and who can change it. Not a fix round |
 | A ContextQA error (503, timeout, failed to start, a run that crashed with no result) | **ContextQA side.** Retry once. The same again → go on with the other tests, and try it one last time alone when nothing else runs, inside the credit ceiling. Not a fix round |
 
 Never change what a ContextQA test checks to make it pass. Never mark a failing test as passing.
@@ -98,6 +103,8 @@ A pass counts only when it proves its criterion. For each required test that pas
 - every step ran, and none was skipped or left out;
 - the action the criterion is about really happened (the record was saved, not only the button clicked);
 - the check looked at the value the criterion names, and that value is on the screen;
+- the server log for the time of the run has no error in this flow, when the item changes server code or calls another service. A
+  save can return success and still lose data (`cqa-factory` `references/behind-the-page.md`, section 2). No access → say "server log not read";
 - no value was left unfilled (`${...}`, `*|...|`) or empty.
 
 One of these is missing → `blocked: the pass is not proven`, with what is missing. Report the test as wrong

@@ -18,6 +18,8 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `environment.preview_url` | URL pattern with `{branch}` or `{pr}` | none | Only for `preview`: where each branch is deployed |
 | `environment.auth_profile_id` | auth profile id, or `null` | found at setup | Tests start signed in by restoring this profile's saved session (about 10 s) instead of an AI-agent login (2 to 2.5 min per case). See below |
 | `environment.sign_in_case_id` | test case id, or `null` | found at setup | The profile's sign-in case ("Sign in to <host>", tag `auth-agent`). It becomes the first prerequisite of every kept test |
+| `environment.services` | list of `{"name": "...", "check": "..."}` | `[]` (read from the code per item) | Other services the app calls. `check` is a free, read-only command or URL that shows the service accepts this app's calls. See [behind-the-page.md](behind-the-page.md) |
+| `environment.logs` | a file path or a read-only command, or `null` | `null` (the output of the server the agent started) | Where the factory reads the server's log for the time of a run. No tokens in it |
 | `tracker.kind` | `linear`, `jira`, `clickup`, `none` | asked | Where tickets live |
 | `tracker.revalidation_status` | a ticket status | from ContextQA settings | The status that makes ContextQA re-check a fixed bug |
 | `git.base_branch` | branch | the repo default | Branches start here; PRs target it |
@@ -34,10 +36,10 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `practices.installed` | list of `git`, `code-style`, `tests`, `sonar`, `security`, `coding` | `[]` | Practice skills copied into the repo |
 | `practices.folder` | folder in the repo | `null` | Where they are, for example `.claude/skills` |
 | `steps.spec` | `true`, `false` | `true` | Write acceptance criteria from the request |
-| `steps.tests` | `true`, `false` | `true` | Ask ContextQA for tests from the spec |
+| `steps.tests` | `true`, `false` | `true` | Make ContextQA tests for the item: plain steps written from the code (standard), or generated from the spec (full, or on request) |
 | `steps.build` | `true`, `false` | `true` | Let the agent write the change |
 | `steps.run` | `true`, `false` | `true` | Run the item's tests on the build |
-| `steps.bug_repro` | `true`, `false` | `true` | Reproduce bugs with ContextQA before fixing |
+| `steps.bug_repro` | `true`, `false` | `true` | See the bug fail in ContextQA on the old build before the fix is served |
 | `steps.verify` | `true`, `false` | `true` | Re-check fixed bugs |
 | `steps.pr_impact` | `true`, `false` | `true` if a repo is enrolled | Run the tests the PR could break |
 | `steps.scorecard` | `true`, `false` | `true` | Final regression and scorecard |
@@ -50,7 +52,7 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `credits.ceiling_per_item` | number | `40` | One item stops at this |
 | `credits.ask_above` | number | `20` | Ask before any single call estimated above this. `0` = ask before every billable call |
 | `limits.fix_rounds` | 1 to 5 | `3` | Fix-and-rerun rounds per item |
-| `limits.max_tests_per_item` | number | `4` | Generated tests kept per item |
+| `limits.max_tests_per_item` | number | `4` | ContextQA tests per item at most. A small item gets 1 or 2 |
 | `limits.poll_seconds` | 30 to 300 | `60` | Time between status checks. A blocking wait (`wait=true`) uses `timeout` 90 or less: longer waits drop the MCP connection |
 | `limits.run_timeout_minutes` | number | `30` | Give up waiting on one run after this |
 | `limits.parallel_runs` | `1` or more | `1` | How many of a plan's cases run at once: the plan's `parallel_nodes`. More than 1 is safe when the cases only read the shared test user's data, or each case has its own user. The org's licence caps it |
@@ -101,7 +103,8 @@ With `tunnel`, one URL serves one build at a time. While one item's tests run, b
 
 ## Signing in: `environment.auth_profile_id`
 
-Generated tests otherwise get an AI-agent login prerequisite that types the user name and password on
+No profile on the fast path → one shared case of 5 plain steps, `Sign in: <environment>`, is the first prerequisite
+(about 12 s, 1 to 2 credits a run, and it works when the address changes). Generated tests otherwise get an AI-agent login prerequisite that types the user name and password on
 every run: 120 to 155 s per case in our runs. An auth profile (`manage_auth_profiles`) signs in once,
 stores the session, and its sign-in case restores it: about 10 s (9.7 s in our runs).
 

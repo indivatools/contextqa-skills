@@ -9,6 +9,10 @@ The reproduction is the spec. Its failed step, expected vs actual, and evidence 
 means. Options: `steps.bug_repro`, `steps.build`, `steps.verify`, `tracker.*`,
 `approvals.ticket_write`, credit ceiling.
 
+**No tracker, or no need to write on the ticket?** The fast path is quicker: one plain-step case, run on the old and
+the new build (`cqa-factory` `references/fast-path.md`, section 4). This skill is for reproductions ContextQA makes from the ticket,
+for reports you cannot turn into exact steps, and for apps whose code you cannot read.
+
 ## 1. Reproduce (before any code change)
 
 **No code change before a verdict.** Reading code is fine; editing is not. The reproduction is slow → work on
@@ -21,6 +25,9 @@ From the report, first write down:
   and say so in the report; a different place can give a different answer.
 - **What the reporter expects.** This is the pass rule. It comes from the report, never from the fix you have in
   mind.
+
+The bug is behind the page (server code, late work, another service) → `cqa-factory` `references/behind-the-page.md` first: a service that
+refuses this environment looks like the bug, or hides it.
 
 Pick the path by where the bug lives.
 

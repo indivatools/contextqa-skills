@@ -7,7 +7,9 @@
     "app_url_from": "tunnel",
     "preview_url": null,
     "auth_profile_id": null,
-    "sign_in_case_id": null
+    "sign_in_case_id": null,
+    "services": [],
+    "logs": null
   },
   "tracker": {
     "kind": "linear",

@@ -116,6 +116,8 @@ Report each result on its own line:
 Then tell the user how to start, as quoted bullets. Starting is their call: a run spends ContextQA
 credits up to the ceiling they chose, and stops at every `ask` approval point.
 
+- "Fix this with ContextQA: <what goes wrong>", in their own words. The agent looks first and shows one card; nothing is built or
+  paid for before their "go". At the end there is one page with the before and after videos.
 - "Run the ContextQA factory on ABC-12 and ABC-13" (ticket ids), or list items in
   `.contextqa/backlog.md` and say "Run the ContextQA factory on my backlog". Claude Code:
   `/contextqa:cqa-factory`.

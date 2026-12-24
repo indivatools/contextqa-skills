@@ -9,6 +9,23 @@ Read-only until the user has answered. Change nothing in ContextQA without the u
 At the end, write `.contextqa/factory.json` (keys and defaults: the `cqa-factory` skill,
 `references/options.md`).
 
+## 0. Quick start: the user has a request and no options file
+
+Called by `cqa-factory`. Ask nothing about options. Do section 1, checks 1, 3 and 7 of section 2, and section 2a, read-only. Then hand
+these lines to the request's card (`cqa-factory` `references/go-card.md`, section 5), each with its reason:
+
+- the workspace and the environment. None fits, or it has no address this repo's app answers on → the change you propose (a tunnel, a new environment);
+- the sign-in: the profile, or "one shared sign-in case"; a missing password → the link where the user enters it, never the chat;
+- the runtime version and the checks that must pass, from the repo's own files;
+- the note (`assets/AGENTS.md.snippet`) in the repo's `AGENTS.md`, and `CLAUDE.md` for Claude Code. Reason: "so that next time a plain
+  sentence is enough". Without it an agent sometimes does the work without the factory. The note is there already → no line.
+  They keep the options out of git → for Claude Code put it in `CLAUDE.local.md` and exclude that file too.
+
+Everything else is the "Recommended" choice of section 3 with its fixed limits: no push, no PR, every approval `ask`, credit ceilings
+at the defaults, standard testing. After the "go", write the file (section 4, steps 1 and 3) and add the note at the end of what is there, in a commit of its own. In the end say one line: "Change any of this with
+'change my factory options'."
+Not connected, or the wrong workspace → that comes first, before the card.
+
 ## 1. Is the ContextQA MCP server connected?
 
 Tools from the ContextQA server end in names like `get_current_user`. Each agent adds its own prefix.
@@ -39,7 +56,7 @@ Run these and keep the answers for the summary.
 6. **PR impact.** Read `git remote get-url origin`. `manage_pr_impact` `action="list_repos"`: is this repo
    listed, enabled, and bound to this workspace? Not listed → the ContextQA GitHub or GitLab app is
    not on the repo: `manage_integrations` `action="connect_url"` with provider `github` or `gitlab`.
-   Listed but not enabled → tell the user that enabling it **starts a paid code analysis** (about 70
+   Listed but not enabled → tell the user that enabling it **starts a paid code analysis** (1,000
    credits) and that some plans allow only one enabled repository, so enabling this one may mean
    disabling another. Never enable or swap a repository yourself. Without enrolment the factory uses
    the ad-hoc fallback (`cqa-pr-impact-loop`, section 2b).
@@ -52,6 +69,11 @@ Run these and keep the answers for the summary.
    case is the workspace case named "Sign in to <app host>" with tag `auth-agent`: find it with
    `get_test_cases` `query="name:Sign in to*"` and check the tag and host with `get_test_case`.
    Record both ids. SSO, MFA or a captcha → a person finishes the sign-in in the profile's UI link.
+   A `tunnel` address changes on every restart → no profile: the fast path makes one shared sign-in case of plain steps.
+   **Is the password there?** The environment needs a password variable for the test user. Missing, but another
+   environment of this workspace has it → offer `manage_environment` `action="copy_variables"` (nobody sees the value; an
+   `env_change`). Nowhere → give the user the link from `get_secret_entry_link` with the org, environment and variable name,
+   then check that it arrived. Never ask for the value in the chat.
 8. **Credits.** `get_credit_usage` `action="balance"`. A permission error means the user is not the org
    owner: say that the factory can only estimate spend for them.
 9. **Local tools.** `git status` works; `gh auth status` if the user wants PRs opened.
@@ -166,8 +188,12 @@ Nobody is forced. Show the list, recommend, and let the user take all, some or n
   environment and the auth profile each time. (The `cqa-tunnel` skill in `contextqa-skills` has more,
   if it is installed.) Note how the app starts and what else it needs (a backend, a certificate). The
   environment's URL is changed when a run starts, not now.
-- **Sign-in**: the auth profile from check 7 (tests start signed in in about 10 s), or none (each test
-  keeps the AI-agent login the generation writes, about 2 to 2.5 min per test).
+- **Services and logs.** Read from the code and the settings which other services the app calls (AI, storage, mail, a queue, another
+  backend). Show the list, and ask which ones matter and how to check each without cost or side effects. Ask how to read the server's log for the last
+  minutes: a file, a command, or no access. Write names and commands to `environment.services` and `environment.logs`; never a key or a token.
+  None, or the user skips it → leave them empty: the factory then looks at the code per item.
+- **Sign-in**: the auth profile from check 7 (tests start signed in in about 10 s), or none (the fast path makes one
+  shared sign-in case of plain steps, about 12 s; generated tests keep the AI login the generation writes, about 2 to 2.5 min per test).
 - **Tracker** and its re-validation status.
 
 ### E. Steps and testing mode
@@ -249,7 +275,7 @@ Tell the user only the lines for the agent they are in.
 - If `ANTHROPIC_API_KEY` is set in the shell, Claude Code bills the API instead of the user's plan.
 - **Files to offer** (copy only when the user says so; they are in this skill's `assets/` folder):
   - `assets/AGENTS.md.snippet`: the factory rules for the repo's `AGENTS.md` (Codex, Cursor and other
-    agents) or `CLAUDE.md` (Claude Code).
+    agents) or `CLAUDE.md` (Claude Code). Recommend it: it is what makes a plain sentence start the factory every time.
   - `assets/config.toml.snippet`: Codex MCP timeout and per-tool approvals, for `~/.codex/config.toml`.
 
 ## Rules

@@ -81,6 +81,7 @@ Never switch branches or rebuild while a ContextQA run is in progress. It would 
 
 ## 5. Review
 
+**Before the new build is served and tested**, not after: a mistake found here costs no second test round.
 Ask a second agent to review the diff against the spec. In Claude Code, use the plugin's `cqa-reviewer`
 subagent. In Codex, start a subagent with the same instructions. Without subagents, do the review
 yourself in a separate pass. The reviewer answers one of:
