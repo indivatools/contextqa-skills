@@ -60,6 +60,7 @@ Features and enhancements:
 | Stage | Skill | Option |
 |---|---|---|
 | Spec and tests | `cqa-spec-to-tests` | `steps.spec`, `steps.tests` |
+| Tests on the old code | `cqa-run-and-verify`, section 1b | `steps.run` |
 | Build | `cqa-build` | `steps.build` |
 | Run on the build | `cqa-run-and-verify` | `steps.run` |
 | Full-mode phases (full mode only) | `cqa-run-and-verify`, section 6 | `testing.*` |
@@ -90,7 +91,9 @@ Order, to keep ContextQA busy and the served build steady:
 2. Build features and enhancements while they run; a bug waits for its own verdict. Build the first item in the repo folder. Build every other item in its own
    `git worktree` (`git worktree add ../<repo>-<id> -b <branch> <base>`), so the build the URL serves
    never changes under a running test.
-3. With one served URL (`tunnel`), runs take turns: serve an item's build, run its tests, and only
+3. The tests' run on the old code comes before the first item's build is served. Tests of several items can
+   share that one time.
+   With one served URL (`tunnel`), runs take turns: serve an item's build, run its tests, and only
    when they finish serve the next item's build. With `preview`, each branch has its own URL and runs
    can overlap.
 4. Within a plan, cases run `limits.parallel_runs` at a time (`cqa-spec-to-tests`, section 5).
@@ -188,6 +191,7 @@ test data (`cqa-run-and-verify`, section 3), not as a fault of the branch.
 
 After each stage print one line: item, stage, result (with its result id), minutes taken, credits
 used so far (the ledger estimate, labelled as one).
+When an item ends, print its proof card (`cqa-release-scorecard` `references/proof-card.md`).
 Poll quietly: print only when something changes. A blocking wait (`wait=true`) takes `timeout` 90 or
 less; longer waits drop the MCP connection. Call it again, or use `poll_events`.
 

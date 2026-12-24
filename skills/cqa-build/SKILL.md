@@ -100,7 +100,9 @@ yourself in a separate pass. The reviewer answers one of:
 - `git.push` false → stop here; the branch stays local.
 - `git.push` true → `approvals.push_and_pr`, then `git push -u origin <branch>`.
 - `git.open_pr` true → open a PR against `git.base_branch`, on the repo's PR template when it has one. PR
-  body: the request in one line, the criteria, what changed, how it was checked, and the ContextQA test ids.
+  body: the request in one line, the criteria, what changed, how it was checked, and the item's proof card
+  (`cqa-release-scorecard` `references/proof-card.md`). The runs come after the PR (with `preview`) → add the
+  card when they are done.
 - The base branch moved after the item's last run → say in the PR how many commits. Merge it again only on a
   conflict; then the checks and the item's ContextQA tests run again, inside the credit ceiling.
 - **Sonar** (`quality.sonar` not `off`): it needs the PR. PR open → wait for its check, read it

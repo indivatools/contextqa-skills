@@ -136,6 +136,10 @@ tests, Sonar, secret scan) must pass before an item is done, which only report, 
 also copy short practice skills into your repo, all or only the ones you pick: git, code style, tests, Sonar,
 security and coding. Your repo's own rules always win over them.
 
+**Proof, not promises.** New tests first run on the old code, where they must fail. The approved tests are
+compared at the end, so a changed check is always shown. Each item ends with a short card, also in its pull
+request: what the coding agent claimed, what the real run showed before and after, and what nobody checked.
+
 **Two testing modes.** You pick one at setup, and can change it for one run in the prompt.
 
 - **Standard** (the default): tests the ticket's acceptance criteria, up to 4 tests per item, on

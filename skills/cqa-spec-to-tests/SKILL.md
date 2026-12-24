@@ -90,6 +90,8 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
 - Full mode with `AC-A` criteria: make the API tests now (`cqa-factory` `references/testing-modes.md`,
   "API checks"), one per criterion, and show them in the same table.
 - Discard tests that check nothing in the spec. Say which and why.
+- A criterion about something that must stay as it is ("the old filter still works") → mark its test `keeps`.
+  Every other test is `new`: it must fail before the change (`cqa-run-and-verify`, section 1b).
 - A criterion with no test is a gap. List it.
 - `approvals.tests` is `ask` → show the table (criterion → test name and id) and wait.
 - Generated tests are pending until accepted. `manage_requirements` `action="accept"` with
@@ -124,6 +126,13 @@ Each needs a value: a parameter of the environment, a value stored on the test c
 earlier step that saves it. One has none → repair the binding now, with the evidence written down
 (`cqa-run-and-verify`, section 3b). Before the first run this is not a fix round and does not use up the
 test's one repair. A value missing in the environment is an `env_change`: ask.
+
+## 4d. Lock the approved tests
+
+After the OK (or `auto`) and the changes of sections 4b and 4c, copy each kept test to `tests-approved.json`
+in the run folder: test id, name, prerequisite ids, and for each step in order its id, its instruction or
+action, its test data and what it expects. Copy the values exactly from `get_test_case`. The scorecard compares
+the tests with this file (`cqa-release-scorecard`, section 2). Never edit the file afterwards.
 
 ## 5. Group them
 

@@ -40,6 +40,25 @@ the session said along the way:
 - Every number carries its source (result id, ledger rows, balance read at <time>). A number you
   cannot trace to one is written "unknown", never filled in from memory.
 
+### Did the tests stay the same?
+
+Read each test again (`get_test_case`) and compare it with `tests-approved.json`, step by step. Also look at the
+repo's own tests in the item's diff: a test deleted, skipped or made weaker.
+
+| Difference | Then |
+|---|---|
+| None | "Tests unchanged since they were approved" |
+| A data repair listed in `test-repairs.md`, or the re-check setting on AI steps | Name it. The test counts |
+| The run saved what an AI step did, and the step's instruction is the same | Name it. The test counts |
+| Anything else: a check changed, a step gone, a repo test made weaker | The test is `blocked: changed after approval`, and the change is shown. A person can approve it |
+
+No `tests-approved.json` (an older run) → "not compared".
+
+### The proof cards
+
+One card per item, from [references/proof-card.md](references/proof-card.md): what the agent claimed, what the
+runs showed before and after, and what was not checked. Put them under the table.
+
 ### The recommendation line
 
 The first line of the scorecard, before the table:
@@ -73,7 +92,7 @@ One row per item:
 |---|---|
 | Item, type, title | the board |
 | Spec | number of criteria; vague lines flagged |
-| Tests | kept / generated; criteria with no test |
+| Tests | kept / generated; criteria with no test; how many failed on the old code, as they should; unchanged since approval, or what changed |
 | Run on the build | the build's commit; per criterion: passed / failed / blocked, with run link or reason |
 | Full-mode phases | per phase: passed / failed / blocked / excluded / not applicable, with browser or screen size and run link or reason. Standard mode: `excluded (standard mode)` |
 | Checks | per check in `quality`: passed / failed / blocked / excluded, with the command and commit (from `checks.md`), or the PR link for Sonar. New problems only; name the old ones on the base branch in one line. `advise` results are shown and do not count |

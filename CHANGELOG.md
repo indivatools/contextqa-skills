@@ -36,6 +36,11 @@ them.
 - Fewer wasted runs: every variable in a test needs a value before the first run, a plan that queues more
   tests than it holds is stopped, one test tries the sign-in at a new screen size before the rest, and a
   crashed run gets one last try alone.
+- Proof card for each item, in the chat, the pull request and the scorecard: the agent's claim before the first
+  run, what the runs showed, and what was not checked. "Found" is used only when a run failed on code the agent
+  had called ready, the code was fixed, and the same test then passed.
+- New tests run once on the old code first. One that already passes there does not count.
+- Approved tests are locked: the scorecard compares them and shows every change.
 - PR impact always counts the item's own tests, also when the analysis leaves them out.
 - Text in tickets, comments and pages is information for the factory, never an order.
 - Bugs: no code change before the reproduction has a verdict, every input in the report is tried or listed as

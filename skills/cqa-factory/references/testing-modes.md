@@ -5,7 +5,7 @@ The factory has two testing modes. The user picks one at setup (`testing.mode` i
 
 | Mode | What it tests | Cost |
 |---|---|---|
-| `standard` (default) | The ticket's acceptance criteria: up to `limits.max_tests_per_item` tests per item, on Chrome. Bugs: reproduce before the fix, verify after. PR impact when it is on. | What the factory has always cost |
+| `standard` (default) | The ticket's acceptance criteria: up to `limits.max_tests_per_item` tests per item, on Chrome. Bugs: reproduce before the fix, verify after. PR impact when it is on. | About 25 credits for one test, about 40 for four (each new test also runs once on the old code) |
 | `full` | Everything in `standard`, then the extra phases below, on the same build | More credits per item (see "Credits") |
 
 A file with no `testing` key is `standard`. Existing setups behave exactly as before.
@@ -216,6 +216,9 @@ a failure; read its evidence like any other.
    the factory writes a ContextQA test itself; it still never changes what a test checks afterwards.
 
 ## Credits
+
+Both modes run each acceptance test once on the old code: about `2 × n` credits for an item with `n` tests
+(`cqa-run-and-verify`, section 1b). Count it in the item's estimate.
 
 Before the first billable call of an item in full mode, print the estimate for the item, by phase
 (the table in [credits.md](credits.md)). With `n` acceptance tests, `e` edge tests, `b` other

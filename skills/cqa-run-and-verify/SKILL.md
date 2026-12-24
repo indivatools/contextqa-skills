@@ -34,6 +34,27 @@ environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit cei
   2 minutes on it per run.
 - **Credits.** Count the cases. Check the ceiling (one credit per web case; the `cqa-factory` skill has the rule).
 
+## 1b. Run the tests on the old code first
+
+A test that already passes without the change proves nothing about it. So run the item's acceptance tests once
+while the environment URL still serves the base branch (features and enhancements; a bug has its reproduction).
+With one tunnel, do it before you serve the item's build. With `preview`, use an environment that serves the
+base branch. No such place → say "not checked on the old code" and go on.
+
+| Result on the old code | Then |
+|---|---|
+| A `new` test fails at the step that needs the change | Right. Note the step and the result id |
+| A `new` test passes | It does not test the change. Read its steps: it checks something else, or the app already does this. Tell the user; the criterion is a gap (`blocked`) until a better test is kept |
+| A `keeps` test passes | Right |
+| A `keeps` test fails | The app is already broken there, or the test is wrong. Say which. It does not count against the item |
+| It fails on sign-in, data or a variable | The result says nothing. Fix that first (section 3), then run it once more |
+
+This costs one more run per test. Count it in the item's estimate. Not enough credits → do it for the tests
+you trust least, and name the others as "not checked on the old code".
+
+Then write the agent's claim line (`cqa-release-scorecard` `references/proof-card.md`) before the first run on
+the item's own build.
+
 ## 2. Run
 
 - A plan: `execute_test_plan` with `test_plan_id` and `environment_id`.
