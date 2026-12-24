@@ -5,24 +5,60 @@ description: Build one factory item - make the smallest code change that meets i
 
 # Build stage
 
-Input: `specs/<ID>.md` (or a reproduced bug from `cqa-bug-loop`). Options from
-`.contextqa/factory.json`: `git.*`, `environment.*`, `approvals.push_and_pr`.
+Input: `specs/<ID>.md` (or a reproduced bug from `cqa-bug-loop`). No spec file yet → write the criteria first
+(`cqa-spec-to-tests`, section 2). Outside a factory run, make a run folder like the factory's
+(`.contextqa/runs/<YYYYMMDD-HHMM>/`). Commit neither the spec nor the run folder unless the repo already keeps
+them. Options from
+`.contextqa/factory.json`: `git.*`, `project.*`, `quality.*`, `practices.*`, `environment.*`,
+`approvals.push_and_pr`.
 
 ## 1. Branch
 
-- Start from an up-to-date `git.base_branch`. Never build on the base branch itself.
-- Name: `<git.branch_prefix><id>-<short-name>`, lower case.
+- `git fetch origin`, then start from the latest `origin/<git.base_branch>` (`git.sync_with_base` `off`, or a repo with no
+  remote → from the local one). Never build on the base branch itself.
+- Name: `<git.branch_prefix><id>-<short-name>`, lower case. The repo's own branch rule wins, for example `fix/`
+  for a bug.
 - Uncommitted changes in the working tree that are not yours → stop and ask.
+
+## 1a. The repo's own tools
+
+- **Version.** Read what the repo asks for (`cqa-factory-setup`, section 2a) and run every install, build
+  and test command on that version. It is not installed, or the files disagree → ask; unattended →
+  `needs human`. Never use "latest", and never change the repo's version files to fit the machine.
+- **Install** from the lockfile (`project.install`). Never delete or rebuild a lockfile to make it pass.
+- **Rules.** Read `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the repo's own skills, and each practice skill in
+  `practices.installed`. Two that disagree → the repo's own rules win. A rule that a person must
+  OK something first (a commit, a long test run) → ask once, at the start.
+- **Starting point.** Run the `required` checks once before the change and note what already fails.
 
 ## 2. Change
 
 - The smallest change that meets every acceptance criterion. No unrelated refactors.
-- Follow the repo's own rules: read nearby code and any `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md`.
-- For a bug: say which file and line causes it before you change it.
+- Read nearby code and follow it.
+- For a bug: no code change until the reproduction has a verdict (`cqa-bug-loop`, section 1). Then say
+  which file and line causes it, and only then change it.
+- Never remove or loosen a check the server does on its input or on who is calling, to make something work.
+  The item seems to need it → `needs human` (`cqa-factory`, section 5).
+- A new dependency: only when the repo has nothing for the job. A package that runs a script on install, or a
+  script from the internet, needs a person's OK first.
 
 ## 3. Check locally
 
-- Run the repo's tests, linter and build. Add or update a unit test when the repo has tests.
+- **Get up to date** (`git.sync_with_base` `start_and_push`): commit your change on the branch, `git fetch
+  origin`, and merge `origin/<git.base_branch>` into the branch when it is behind. Do this before the item's final ContextQA
+  run, so the tested build is the one you push. Never rebase or force-push a pushed branch.
+- **Run the checks** in `quality`: `required` ones must pass, `advise` ones are reported, `off` ones are
+  skipped. No `quality` group → the repo's tests, linter and build. Only new problems count against the
+  item; the ones from the starting point do not. A check that rewrites files runs only on files you changed.
+- Fix the cause. Never silence a finding, change a check's rules, skip a commit hook (`--no-verify`) or
+  loosen a test to get a pass.
+- Add or update a unit test when the repo has tests. `quality.unit_tests` `required` → one for each criterion
+  that changes code, and see it fail without the change.
+- Write each check's command, result and commit to `checks.md` in the run folder, for the scorecard.
+- A `required` check that fails, hangs or crashes for no clear reason: run the failing part once alone, then the
+  whole check once more. Passes → `passed`, and note what was not stable. Else it is `failed`, or `blocked`
+  when it never finishes. Never decide "it is only flaky" without the second full run.
+- After each fix round, run them again.
 - Don't change the data the ContextQA environment tests against: no requests that create, edit or
   delete records there. ContextQA's tests depend on that data.
 - Never commit secrets, `.env` files, or local seed data the app rewrites at run time.
@@ -52,15 +88,23 @@ yourself in a separate pass. The reviewer answers one of:
 - `APPROVE`.
 - `CHANGES` with the exact problems → fix them; that counts as a fix round.
 - `NEEDS HUMAN` if the diff touches sign-in, who may see or change existing data, money moving without
-  confirmation, deleting data the user did not ask to delete, or secrets.
+  confirmation, deleting data the user did not ask to delete, secrets, a server check removed or loosened,
+  or unreviewed code from outside that runs on install.
 
 ## 6. Commit, push, PR
 
-- Commit on the branch. Message starts with the item id.
+- Commit on the branch, in the repo's own commit style (its commitlint config, or the last commits). The
+  message names the item id.
 - `git.author` set → commit as that identity for this commit only:
   `git -c user.name="<name>" -c user.email="<email>" commit ...`. Never change the repo's git config.
 - `git.push` false → stop here; the branch stays local.
 - `git.push` true → `approvals.push_and_pr`, then `git push -u origin <branch>`.
-- `git.open_pr` true → open a PR against `git.base_branch`. PR body: the request in one line, the
-  criteria, what changed, how it was checked, and the ContextQA test ids.
+- `git.open_pr` true → open a PR against `git.base_branch`, on the repo's PR template when it has one. PR
+  body: the request in one line, the criteria, what changed, how it was checked, and the ContextQA test ids.
+- The base branch moved after the item's last run → say in the PR how many commits. Merge it again only on a
+  conflict; then the checks and the item's ContextQA tests run again, inside the credit ceiling.
+- **Sonar** (`quality.sonar` not `off`): it needs the PR. PR open → wait for its check, read it
+  (`gh pr checks <number>`), and fix the new issues as a fix round. No PR and it is `required` → ask: "Sonar can
+  only check this in a pull request. Open one?" Never open one for it by yourself. No answer, or no result to
+  read → `blocked`. No PR and it is `advise` → "not run: no pull request".
 - Never force-push. Never merge.

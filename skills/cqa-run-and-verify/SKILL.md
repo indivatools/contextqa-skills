@@ -47,6 +47,9 @@ environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit cei
 - A plan with `parallel_nodes` above 1 runs that many cases at once. Never run two plans or cases that
   change the same test user's data at the same time.
 - A plan can show `QUEUED` with 0 tests for most of its run. That is normal. Never start it again.
+- As soon as the plan reports its number of tests, compare it with the tests you put in it (plus their
+  prerequisites). Many more → `stop_execution` at once, run your tests one by one with `execute_test_case`,
+  and report it. A plan that pulls in other tests spends credits nobody agreed to.
 - Never switch branches or rebuild while the run is in progress.
 
 ## 3. Read each failure
@@ -63,9 +66,21 @@ Decide, from the evidence only:
 | The test expects something the spec does not say, or clicks the wrong thing | **Test wrong.** Run it once more as is (AI steps can vary). Same failure → `needs human`, with the reason |
 | Blank page, cannot reach the site, sign-in failed for every case | **Environment.** Fix the tunnel, preview or test user. Not a fix round |
 | The test user's data was changed by another item's run (for example a bug verify saved a value this branch still rejects) | **Test data.** Not this change's fault and not a fix round. Say which run changed what; it is re-checked on the merged build |
-| A ContextQA error (503, timeout, failed to start) | **ContextQA side.** Retry once. Not a fix round |
+| A ContextQA error (503, timeout, failed to start, a run that crashed with no result) | **ContextQA side.** Retry once. The same again → go on with the other tests, and try it one last time alone when nothing else runs, inside the credit ceiling. Not a fix round |
 
 Never change what a ContextQA test checks to make it pass. Never mark a failing test as passing.
+
+## 3a. Read each pass too
+
+A pass counts only when it proves its criterion. For each required test that passed, read its steps once
+(`get_test_step_results`) and the last screenshot:
+- every step ran, and none was skipped or left out;
+- the action the criterion is about really happened (the record was saved, not only the button clicked);
+- the check looked at the value the criterion names, and that value is on the screen;
+- no value was left unfilled (`${...}`, `*|...|`) or empty.
+
+One of these is missing → `blocked: the pass is not proven`, with what is missing. Report the test as wrong
+(section 3). Never count it as passed, and never edit its check yourself.
 
 ## 3b. Repair a test's data (evidence first)
 

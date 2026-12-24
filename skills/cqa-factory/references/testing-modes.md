@@ -48,7 +48,7 @@ of them, a new phase is added here; until then, do not offer them as phases.
 
 ## Choosing the mode
 
-- **Setup** (`cqa-factory-setup`, question 8) asks once: standard or full, and in full mode, all
+- **Setup** (`cqa-factory-setup`, section 3, group E) asks once: standard or full, and in full mode, all
   phases or only some. It writes `testing.mode` and `testing.phases`.
 - **One run**: the user says it in the prompt. "Run the ContextQA factory on ABC-12 with full
   testing", "... with standard testing", or "... with full testing, other browsers and API only". The
@@ -90,6 +90,14 @@ the failed ones, so a reader sees at once whether the product failed or the run 
   the fix, for the reported reason) and the verify (passed after it); the impacted tests of the PR
   impact stage when it is on.
 - full: all of the above, plus every test of every phase in force for an item it applies to.
+
+In both modes, each check set to `required` in `quality` (lint, types, unit tests, Sonar and so on) counts
+like a required test: it passed on the item's last commit, or it is `failed` or `blocked`. A problem that was
+already on the base branch does not make it `failed`. `advise` checks are shown and never change the line. A
+file with no `quality` group has no required checks here.
+
+For a bug whose report names several inputs, each input is part of the verify. One that was not tried is
+`blocked`, with the reason.
 
 `excluded` and `not applicable` tests are not required. The checks no MCP tool can run (accessibility
 and the rest, "What full mode does not cover") are never required: they are listed as not covered
@@ -177,14 +185,15 @@ Run phase cases `limits.parallel_runs` at a time when they only read the test us
 ### Other browsers
 
 For each acceptance test and each browser: `execute_test_case` with `test_case_id`, `environment_id`
-and `browser`. One credit per case per browser. A failure that happens only on one browser is still
+and `browser`. About 2 credits per case per browser (see "Credits"). A failure that happens only on one browser is still
 a failure; read its evidence like any other.
 
 ### Screen sizes
 
 1. Read each acceptance test's own `viewportId` and `status` (`get_test_case`) and write them to the
    run folder (`viewports.json`: test id → its own values, `null` if none) **before** any change.
-2. For the phone preset, then the tablet preset: `manage_test_case` `action="patch"`, `id`,
+2. Run one test first at each size. Its sign-in fails there → stop that size, and mark its other tests
+   `blocked` (sign-in at this size). Then for the phone preset, and the tablet preset: `manage_test_case` `action="patch"`, `id`,
    `viewport_id` = the preset id; `execute_test_case`; wait for the result.
 3. After the last run of that test (or if the run stops for any reason), set the test back to its
    values in `viewports.json`: `viewport_id` = its own value, or `null_fields=["viewportId"]` when it was

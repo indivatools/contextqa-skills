@@ -24,7 +24,15 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `git.branch_prefix` | text | `factory/` | Prefix for new branches |
 | `git.push` | `true`, `false` | `false` | May the agent push branches |
 | `git.open_pr` | `true`, `false` | `false` | May the agent open PRs (needs `git.push`) |
+| `git.sync_with_base` | `start`, `start_and_push`, `off` | `start` | `start`: a new branch starts from the latest base branch. `start_and_push`: also merge the base branch into the item's branch before its final ContextQA run and its first push. `off`: work from the local base branch as it is. Setup recommends `start_and_push` |
 | `git.author` | `null`, or `{"name": "...", "email": "..."}` | `null` | Who the factory's commits are by. `null` = the repo's own git identity. A neutral name and email (for example a bot or `noreply` address) are passed per commit; the repo's git config is not changed |
+| `project.path` | folder in the repo | `.` | The app the factory works on, in a repo with several |
+| `project.runtimes` | for example `{"node": {"version": "20", "source": ".nvmrc"}}`, or `null` | `null` (read the repo each time) | The runtime versions chosen at setup and where each comes from. `source` `"user"` = the user chose it because the files did not settle it |
+| `project.package_manager`, `project.install` | text, or `null` | `null` (read the repo) | Package manager and the locked install command |
+| `quality.lint`, `quality.format`, `quality.typecheck`, `quality.unit_tests`, `quality.sonar`, `quality.secrets` | `required`, `advise`, `off` | see "Checks" below | `required`: the item is not done until it passes. `advise`: run and report only. `off`: don't run |
+| `quality.commands` | for example `{"lint": "npm run lint"}` | `{}` (read the repo) | The command for a check, when the repo's own choice is not clear |
+| `practices.installed` | list of `git`, `code-style`, `tests`, `sonar`, `security`, `coding` | `[]` | Practice skills copied into the repo |
+| `practices.folder` | folder in the repo | `null` | Where they are, for example `.claude/skills` |
 | `steps.spec` | `true`, `false` | `true` | Write acceptance criteria from the request |
 | `steps.tests` | `true`, `false` | `true` | Ask ContextQA for tests from the spec |
 | `steps.build` | `true`, `false` | `true` | Let the agent write the change |
@@ -50,12 +58,31 @@ A full example is in [../assets/factory.example.json](../assets/factory.example.
 | `testing.mode` | `standard`, `full` | `standard` | `standard`: the ticket's acceptance criteria only, on Chrome. `full`: also the phases in `testing.phases`. No `testing` key = `standard`. A run can override it in the prompt ("with full testing"). See [testing-modes.md](testing-modes.md) |
 | `testing.phases` | list of `wrong_input`, `browsers`, `screen_sizes`, `api`; or `null` | `null` (all four) | The extra phases in `full` mode. Ignored in `standard` |
 
-Each group (`environment`, `git`, `steps`, `testing`, `approvals`, `credits`, `limits`) is its own
+Each group (`environment`, `git`, `project`, `quality`, `practices`, `steps`, `testing`, `approvals`, `credits`, `limits`) is its own
 object, so later options go into their group without renaming anything. A key that is missing takes
-its default: a file written before `testing` existed runs in `standard` mode.
+its default: a file written before `testing` existed runs in `standard` mode. A value that is not in the
+table → stop and ask; never guess which one was meant.
 
 Fixed rules the file cannot change: a person merges, whatever the scorecard's recommendation says; a person approves destructive test actions;
 nothing is pushed to the base branch.
+
+## The repo's version: `project.runtimes`
+
+The repo's files win. `cqa-build` reads them again for each item (the script in `cqa-factory-setup`). The files now
+name another version than `project.runtimes` → use the files and say so in one line, unless `source` is
+`"user"`: then ask. Rules and commands: the `cqa-factory-setup` skill's `references/project-checks.md`.
+
+## Checks: `quality`
+
+- **No `quality` group** (an older file): the repo's tests, linter and build run before the item is done, as
+  before, and they are not a row in the recommendation.
+- **A `quality` group with a key missing**: that check is `advise` when the repo has it, else `off`.
+- `required` on a check the repo does not have → it is `blocked`, with the reason. Offer to change the option.
+- `unit_tests: required` also means one unit test for each acceptance criterion that changes code.
+- A failure that is already on the base branch does not count against the item. A new one does.
+- `sonar` reads the result on the item's pull request. No pull request → ask when it is
+  `required`, report "not run" when it is `advise`. The factory never pushes or opens one only for Sonar. No answer, or the result can't be read → `blocked`, never "passed".
+- How they count for GO and NO-GO: [testing-modes.md](testing-modes.md), "Which tests are required".
 
 ## `environment.app_url_from`
 

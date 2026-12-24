@@ -83,7 +83,9 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
 
 ## 4. Keep the right tests
 
-- Map each generated test to the criterion it checks. Keep at most `limits.max_tests_per_item`.
+- Map each generated test to the criterion it checks. Read its steps for this; its name or tag can be
+  wrong. A criterion that says "A and B" needs both checked. Keep at most `limits.max_tests_per_item`. The
+  limit would drop the only test of a criterion → ask to raise it; never leave the gap silently.
   Prefer one test per criterion. In full mode, keep up to that many more for the `AC-E` criteria.
 - Full mode with `AC-A` criteria: make the API tests now (`cqa-factory` `references/testing-modes.md`,
   "API checks"), one per criterion, and show them in the same table.
@@ -114,6 +116,14 @@ session has expired: that is an environment problem (`cqa-run-and-verify`, secti
 
 To check the profile before the first run: `manage_auth_profiles` `action="status"` with `profile_id`
 (there is no `get`); `session.state` should be `valid`.
+
+## 4c. Every value is filled
+
+Before the first run, list the variables in the kept tests and their prerequisites (`*|name|`, `${name}`).
+Each needs a value: a parameter of the environment, a value stored on the test case, a data profile, or an
+earlier step that saves it. One has none → repair the binding now, with the evidence written down
+(`cqa-run-and-verify`, section 3b). Before the first run this is not a fix round and does not use up the
+test's one repair. A value missing in the environment is an `env_change`: ask.
 
 ## 5. Group them
 

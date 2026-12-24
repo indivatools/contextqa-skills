@@ -5,12 +5,16 @@
 
 This repo uses ContextQA to test what the agent builds.
 
-- Options live in `.contextqa/factory.json`: which steps run, where to stop for approval, the credit
-  ceiling, the testing mode (`standard` or `full`) and the ContextQA environment. Read it before any ContextQA call. No file → run the
+- Options live in `.contextqa/factory.json`: which steps run, which checks must pass, where to stop for
+  approval, the credit ceiling, the testing mode (`standard` or `full`) and the ContextQA environment. Read it before any ContextQA call. No file → run the
   `cqa-factory-setup` skill.
 - Start the factory with the `cqa-factory` skill. Codex: type `$` and pick `contextqa:cqa-factory`
   (or `cqa-factory` when the skills were added without the plugin). Claude Code: `/contextqa:cqa-factory`.
   It runs only when asked by name.
+- Use the runtime version this repo names (its version file, Docker image or CI), never the newest one.
+- Run the repo's own lint, type and test commands before you call a change done. Fix findings; don't
+  silence them.
+- Follow the practice skills in the folder named in `practices.folder`, when there are any.
 - Use only the ContextQA MCP server named in `mcp_server`.
 - ContextQA writes and owns the tests. Never change what a ContextQA test checks to make it pass.
   Only a test's data (a value it types or picks, a variable) may be repaired, with the evidence

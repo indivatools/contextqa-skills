@@ -1,6 +1,6 @@
 ---
 name: cqa-factory-setup
-description: Connect this repo to ContextQA for the software factory and record the customer's choices - which steps run, where to stop for approval, the credit ceiling, the testing mode (standard or full) and which environment the tests use - in .contextqa/factory.json. Checks the account, workspace, environment, tracker, repo enrolment and credits first, read-only. Use when the user says "set up the factory", "connect ContextQA", "change my factory options", "lower my credit limit", or when cqa-factory finds no options file.
+description: Connect this repo to ContextQA for the software factory and record the customer's choices in .contextqa/factory.json. Reads the repo first (runtime versions such as Node or Java, package manager, linter, formatter, types, tests, Sonar), then offers recommended settings or asks group by group which checks must pass, optional good-practice skills, steps, approval points, credit ceiling, testing mode and test environment. Checks the account, workspace, tracker, repo enrolment and credits read-only. Use when the user says "set up the factory", "connect ContextQA", "change my factory options", "which Node version does this repo need", "add the practice skills", "lower my credit limit", or when cqa-factory finds no options file.
 ---
 
 # Factory setup: connect, check, choose
@@ -26,7 +26,7 @@ Tools from the ContextQA server end in names like `get_current_user`. Each agent
 Run these and keep the answers for the summary.
 
 1. **Org and workspace.** `get_current_user`, `get_current_workspace`. Ask the user to confirm both.
-   Wrong workspace → `switch_workspace` (ask first).
+   Ask it in the first message, with the first question of section 3. Wrong workspace → `switch_workspace` (ask first).
 2. **Onboarding.** `manage_onboarding` `action="progress"`. Not complete → tell the user which step is
    next. The server also offers a `contextqa_onboarding` prompt that finishes setup in the chat.
    `action="app_details"` starts a crawl of the app; ask before calling it.
@@ -55,55 +55,173 @@ Run these and keep the answers for the summary.
 8. **Credits.** `get_credit_usage` `action="balance"`. A permission error means the user is not the org
    owner: say that the factory can only estimate spend for them.
 9. **Local tools.** `git status` works; `gh auth status` if the user wants PRs opened.
-10. **What full testing can use here.** `get_available_devices` with `device_type="browser"` and with
+10. **This repo.** Section 2a.
+11. **What full testing can use here.** `get_available_devices` with `device_type="browser"` and with
     `device_type="viewport"`. Note the browsers other than Chrome and Chromium, and whether a `MOBILE`
     and a `TABLET` preset exist. Free and read-only.
 
-## 3. Ask the user (one message, defaults filled in)
+## 2a. What this repo already uses (read-only)
 
-Show the defaults from your checks and ask the user to change any line:
+The repo's own files decide how its code is built and checked. Read them before asking anything.
 
-1. **Environment**: which ContextQA environment, and how it reaches the code under test:
-   `tunnel` (this machine), `preview` (a URL per branch), or `fixed` (one shared URL; release checks only).
-   For `tunnel`: serve the build on a local port and publish it, for example
-   `cloudflared tunnel --url http://127.0.0.1:<port>`; set the environment's URL parameters to the
-   public URL (an `env_change`). A quick tunnel gets a new URL on every restart: update the
-   environment and the auth profile each time. (The `cqa-tunnel` skill in `contextqa-skills` has more,
-   if it is installed.)
-   **Sign-in**: the auth profile from check 7 (tests start signed in in about 10 s), or none (each test
-   keeps the AI-agent login the generation writes, about 2 to 2.5 min per test).
-2. **Steps**: spec, tests, build, run, bug reproduction, verify, PR impact, scorecard. All on, except
-   PR impact when the repo is not enrolled.
-3. **Approvals**: stop and ask before: the spec, the tests to keep, a push or PR, a ticket update.
-   Each is `ask` or `auto`. Say that merging is always done by a person.
-4. **Credits**: ceiling for one run (default 100), for one item (default 40), and ask before any single
-   call above (default 20). Show the current balance next to it. The run stops at the ceiling.
-   Propose a run ceiling below the balance.
-5. **Fix rounds**: default 3. **Parallel runs**: how many of a plan's cases run at once (default 1).
-   Propose 3 when the tests only read the test user's data, or each test has its own user.
-6. **Git**: base branch, branch prefix, may the agent push (default no), may it open PRs (default no),
-   and who commits: the repo's own git identity (default), or a neutral name and email for the
-   factory's commits (`git.author`).
-7. **Tracker** and its re-validation status.
-8. **Testing mode**: `standard` (default) or `full`. Say it in plain words:
-   - standard: tests the ticket's acceptance criteria, up to 4 tests per item, on Chrome;
-   - full: also wrong input and edge cases, the other browsers this org offers (from check 10), phone
-     and tablet screen sizes, and API checks for items that change an API. It costs more credits: about
-     50 more for an item with 4 tests (the table in `cqa-factory` `references/testing-modes.md`);
-   - full can run all four phases or only some;
-   - either way, the scorecard opens with GO or NO-GO, and a person still decides and merges;
-   - full mode still does not cover accessibility, page speed, load, security or the database: ContextQA's
-     MCP server has no tool that runs them, so the scorecard lists them as not covered;
-   - one run can use the other mode by saying so: "... with full testing" or "... with standard testing".
-   A phase check 10 found unavailable (for example only Chrome on this plan) is shown as unavailable,
-   not offered.
+1. `git fetch origin` (it changes no files), then run this skill's script from the repo root:
+   `node <this skill's folder>/scripts/detect-project.cjs`. It prints JSON and runs no project code.
+   No remote → skip the fetch, take the base branch from the local branches, and say what cannot work
+   without one (push, PR, Sonar, PR impact). No Node on this machine → read the files by hand with the table in
+   [references/project-checks.md](references/project-checks.md). Don't install Node for this.
+2. `git.behind_default` above 0, or `git.current_branch` is not the base branch → this checkout may name
+   old versions. Say so and offer to update it first (never with uncommitted files in it).
+3. Several `projects` → ask which one the factory works on. Only one is an app → take it.
+4. **Runtime version.** For each runtime read `decision.action`:
+
+   | Action | What you do |
+   |---|---|
+   | `use_active` | The version in use fits. Nothing to ask |
+   | `switch` | A version that fits is already installed. Use it for the factory's commands |
+   | `install` | No installed version fits (a file that names `22.12.0` means exactly that one). Name the version and the file that asks for it. Install it only after a yes |
+   | `ask` | The repo does not settle it (two files disagree, or nothing names a version). Show `reason`, what each file is for, and recommend the one that builds what the test environment will serve. The answer is not installed → as `install` |
+
+   Never install "latest", never upgrade the repo's version, and never change its version files. The full
+   rules, and how to run one command on one version, are in the reference.
+5. **Checks.** Note which of lint, format, types, unit tests, Sonar, secret scan and git hooks exist, and
+   their commands. A command written in the repo's rules or run by CI wins over the script's guess. Note what is
+   missing: it becomes a suggestion, not a change. An install that needs a private registry → say so; never
+   read or print its token.
+6. **The repo's own rules.** `rules.files` (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, the PR template) and
+   `rules.skills`. Read them, also for branch names, commit rules and PR titles. They win over everything
+   this skill suggests.
+
+## 3. Let the user choose
+
+Ask one thing first:
+
+1. **Recommended for this repo.** You decide from sections 2 and 2a. Show one list: each setting, its
+   value and the reason ("Node 20, from `.nvmrc`"). The user says OK, or names the lines to change.
+2. **Choose step by step.** The groups below.
+3. **Keep the current file** (only when one exists). With an older file, show only the groups it does not
+   have yet.
+
+How to ask:
+- **In a terminal or an editor chat:** one group at a time, with the agent's question tool when it has
+  one. Put the recommended answer first, with its reason.
+- **In a chat app** (Slack, a web or phone chat): one message with every group and the recommended
+  answers filled in, also for "step by step". The user changes the lines they want. Then one more message
+  with only what is still open.
+- Skip what the repo already answers. Show it in the summary instead of asking.
+- "You decide" for one group → take the recommended answers of that group and go on.
+
+What you may **never** decide yourself, even with "recommended": `git.push` and `git.open_pr` stay `false`,
+every approval stays `ask`, credit ceilings stay at the defaults or lower, testing stays `standard`, and
+nothing is installed, enabled or copied. Each of these needs the user's own yes.
+
+### A. This project
+- **Folder**, **runtime version**, **package manager and install command** (section 2a). Ask only about
+  `ask` and `install`, or two lockfiles from different package managers.
+
+### B. Checks before anything is called done
+For lint, format, types, unit tests, Sonar and secret scan, one of:
+- `required`: the item is not done until it passes;
+- `advise`: run it and report it, but it blocks nothing;
+- `off`.
+
+Recommend `required` for lint, types and unit tests the repo has, `advise` for the others it has, and
+`off` for what it does not have. `unit_tests: required` also means one unit test for each acceptance
+criterion that changes code. Say about Sonar: it checks a pull request, so it needs one. The factory
+never opens a PR only for Sonar; it asks. `sonar: required` while `git.open_pr` stays `false` → say that each item
+will stop and ask, or end as NO-GO.
+
+Write a command to `quality.commands` when the repo's rules name another one than the script. Commands run
+from `project.path`; `<files>` in one stands for the files the item changed.
+
+A check the repo does not have (no linter, for example) → say what adding it would give, in one line, and
+offer it as its own backlog item. Never add it inside another item's change.
+
+### C. Good practices
+Nobody is forced. Show the list, recommend, and let the user take all, some or none.
+1. **Stay up to date with the base branch** (`git.sync_with_base`): `start_and_push` (recommended), `start` or
+   `off`.
+2. **Practice skills** for this repo. Each is one short file the coding agent reads whenever it works
+   here, in and out of the factory:
+
+   | Name | What it helps with |
+   |---|---|
+   | `git` | Update before you start and before you push, small commits, clear PRs, no force-push |
+   | `code-style` | Linter, formatter and types: run them, fix the cause, don't silence them |
+   | `tests` | A test for each change that fails without it |
+   | `sonar` | Read the Sonar result on the PR and fix new issues |
+   | `security` | No secrets in code, careful new dependencies, checks stay on the server |
+   | `coding` | Small changes, reuse before adding, errors that say what happened |
+
+   Recommend the ones whose topic the repo's own rules and skills do not cover. Already covered → say
+   "you have your own", and leave it out, unless the user asks for it anyway. Section 4 copies the chosen ones.
+
+### D. ContextQA environment
+- No page a browser can open in this repo (a backend service, a library) → say so. ContextQA then tests the app
+  that uses it, or its API (full mode, `api`). Ask for that app's URL instead of proposing a tunnel here.
+- Which environment, and how it reaches the code under test: `tunnel` (this machine), `preview` (a URL
+  per branch), or `fixed` (one shared URL; release checks only).
+  For `tunnel`: serve the build on a local port and publish it, for example
+  `cloudflared tunnel --url http://127.0.0.1:<port>`; set the environment's URL parameters to the
+  public URL (an `env_change`). A quick tunnel gets a new URL on every restart: update the
+  environment and the auth profile each time. (The `cqa-tunnel` skill in `contextqa-skills` has more,
+  if it is installed.) Note how the app starts and what else it needs (a backend, a certificate). The
+  environment's URL is changed when a run starts, not now.
+- **Sign-in**: the auth profile from check 7 (tests start signed in in about 10 s), or none (each test
+  keeps the AI-agent login the generation writes, about 2 to 2.5 min per test).
+- **Tracker** and its re-validation status.
+
+### E. Steps and testing mode
+- **Steps**: spec, tests, build, run, bug reproduction, verify, PR impact, scorecard. All on, except
+  PR impact when the repo is not enrolled.
+- **Testing mode**: `standard` (default) or `full`. Say it in plain words:
+  - standard: tests the ticket's acceptance criteria, up to 4 tests per item, on Chrome;
+  - full: also wrong input and edge cases, the other browsers this org offers (from check 11), phone
+    and tablet screen sizes, and API checks for items that change an API. It costs more credits: about
+    50 more for an item with 4 tests (the table in `cqa-factory` `references/testing-modes.md`);
+  - full can run all four phases or only some;
+  - either way, the scorecard opens with GO or NO-GO, and a person still decides and merges;
+  - full mode still does not cover accessibility, page speed, load, security or the database: ContextQA's
+    MCP server has no tool that runs them, so the scorecard lists them as not covered;
+  - one run can use the other mode by saying so: "... with full testing" or "... with standard testing".
+  A phase check 11 found unavailable (for example only Chrome on this plan) is shown as unavailable,
+  not offered. One that rarely applies here (`api` in a repo with no API) → say so.
+  The user picks full → work out the credits for an item with 4 tests and the chosen phases, and propose
+  an item ceiling (group G) that fits it. The default of 40 does not.
+
+### F. Approvals and git
+- Stop and ask before: the spec, the tests to keep, a push or PR, a ticket update. Each is `ask` or
+  `auto`. Say that merging is always done by a person.
+- Base branch, branch prefix, may the agent push (default no), may it open PRs (default no), and who
+  commits: the repo's own git identity (default), or a neutral name and email (`git.author`). The repo has
+  rules for branch names → propose a prefix that passes them, for example `feat/`, not `factory/`.
+- The user allows something the repo's rules forbid (a push without asking, for example) → show the rule and
+  ask. A committed options file gives that permission to everyone on the team.
+
+### G. Credits and limits
+- Ceiling for one run (default 100), for one item (default 40), and ask before any single call above
+  (default 20). Show the current balance next to it. The run stops at the ceiling. Propose a run
+  ceiling below the balance.
+- **Fix rounds**: default 3. **Parallel runs**: how many of a plan's cases run at once (default 1).
+  Propose 3 when the tests only read the test user's data, or each test has its own user.
 
 ## 4. Write the file
 
-1. Write `.contextqa/factory.json`. No secrets in it. `testing.mode` and `testing.phases` from
-   question 8 (`phases` `null` = all four).
-2. Show it. Ask: commit it for the team, or keep it local? Local → add `.contextqa/` to `.git/info/exclude`.
-3. Print a checklist: each check passed or failed, and for each failure the one action that fixes it.
+1. Write `.contextqa/factory.json`. No secrets in it. Unknown keys already in the file stay as they are.
+   `testing.phases` `null` = all four phases.
+2. Copy the practice skills the user chose, and only those. Show the target folder first:
+   - Claude Code: `.claude/skills/cqa-practice-<name>/SKILL.md`. Other agents:
+     `.agents/skills/cqa-practice-<name>/SKILL.md`. The repo already keeps skills in one of these → use
+     that one.
+   - The source is this skill's `assets/practices/<name>.md`. Replace each `{{...}}` with this repo's own
+     command or value. Delete the line, or only that part of it, when the repo does not have the value. Take
+     out what goes against a choice the user made (`sync_with_base` `off` → the update steps in `git`; hooks that are not installed → no "hooks run" line).
+   - A file with that name exists → show the difference and ask. Never overwrite the user's edits.
+   - Write their names to `practices.installed`. Removing one = delete its folder and its name.
+3. Show the file. Ask: commit it for the team (with the practice skills), or keep it local? Local → add
+   `.contextqa/` and the copied folders to `.git/info/exclude`. Commit → on a branch, by the repo's own commit
+   rules, only these files, and no push without a yes.
+4. Print a checklist of the checks in section 2: each passed or failed, and for each failure the one action that fixes it. Add
+   the checks the repo does not have yet, as suggestions.
 
 ## 5. Agent notes for the user
 
@@ -137,4 +255,6 @@ Tell the user only the lines for the agent they are in.
 ## Rules
 
 - Never print tokens, passwords or masked values.
+- Good practices are an offer. Say once what one gives, then respect a no: don't ask again on the next run.
+- The repo's own rules win over a practice skill. Two that disagree → follow the repo and say so.
 - Never change ContextQA settings that are org-wide (PR impact settings are org-wide) without saying so first.

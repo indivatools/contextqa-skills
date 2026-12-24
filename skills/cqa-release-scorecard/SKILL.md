@@ -60,7 +60,8 @@ and item gets one status, `passed`, `failed`, `blocked`, `excluded` or `not appl
 link or a reason. GO only when every required test is `passed` on the confirmed build under test,
 every criterion has a test and no item stopped. Any required test `failed` or `blocked` (environment
 gap, credit ceiling, round limit, a full-mode phase that could not run, an unconfirmed build) →
-NO-GO. `excluded` and `not applicable` do not count.
+NO-GO. The same for a check set to `required` in `quality`. `excluded`, `not applicable` and `advise` do not
+count.
 
 Count from the results read now, not from the session. No percentage, no score. Before the merge the
 line is about the branch builds; after the release check, about the merged build (a release-check
@@ -75,7 +76,8 @@ One row per item:
 | Tests | kept / generated; criteria with no test |
 | Run on the build | the build's commit; per criterion: passed / failed / blocked, with run link or reason |
 | Full-mode phases | per phase: passed / failed / blocked / excluded / not applicable, with browser or screen size and run link or reason. Standard mode: `excluded (standard mode)` |
-| Bug | failed before the fix for the reported reason (step and input it created)? passed after? |
+| Checks | per check in `quality`: passed / failed / blocked / excluded, with the command and commit (from `checks.md`), or the PR link for Sonar. New problems only; name the old ones on the base branch in one line. `advise` results are shown and do not count |
+| Bug | failed before the fix for the reported reason (step and input it created)? passed after? Which inputs from the report were not tried. The times: verdict, cause named, first code change. A code change before the verdict is said in plain words |
 | PR impact | impacted count, passed / failed / blocked; "nothing to run"; "excluded" when off. A capped or cut-short result is "partial (<n> of <m> analysed or run)", never "0 impacted" or "safe" |
 | Release check | passed / failed / blocked, or "not run yet" before the merge |
 | Rounds | fix rounds used; test data repairs (from `test-repairs.md`), each with its evidence |
@@ -104,6 +106,8 @@ Always add this section. Name what was not checked, for example:
 - always, because ContextQA's MCP server cannot run them: accessibility, page speed and performance,
   load, security (OWASP Top 10), database contents, real phones and native mobile apps (the list and
   reasons are in `references/testing-modes.md` of the `cqa-factory` skill);
+- checks the repo does not have, or set to `off` or `advise`;
+- inputs from a bug report that were not tried, and a bug reproduced in another place than reported;
 - items stopped by the credit ceiling or the round limit;
 - results that are estimates (credits for non-owners);
 - tests whose data the run repaired (they passed on repaired data).

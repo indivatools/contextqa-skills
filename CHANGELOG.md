@@ -15,9 +15,31 @@ them.
 - README section linking the two plugins as one platform (one account, one sign
   in).
 
-## 2.2.0 - 2026-12-18
+## 2.2.0 - 2026-12-24
 
 ### Added
+- Factory setup reads the repo before it asks. A read-only script finds the runtime version the repo asks
+  for (version file, Docker image, CI, then the allowed range) for Node, Python, Java, Go, Ruby, PHP, .NET
+  and Rust, plus the package manager, lint, format, types, tests, Sonar, secret scan and hooks. Two files
+  that disagree are put to the user. Nothing newer than the repo asks for is ever used.
+- Setup starts with one choice: the recommended settings with a reason for each, step by step, or keep the
+  current file. One group at a time in a terminal, one message in a chat app.
+- `quality` options: lint, format, types, unit tests, Sonar and secret scan are each `required`, `advise` or
+  `off`. A required check that fails or could not run is NO-GO. Problems already on the base branch do not
+  count. Sonar needs a pull request; the factory asks, and never opens one only for Sonar.
+- `git.sync_with_base`: update from the base branch at the start, and again before the final test run.
+- Six optional practice skills that setup can copy into the repo: git, code-style, tests, sonar, security and
+  coding. All, some or none; the repo's own rules win.
+- New stop rules: removing or loosening a server check, and running unreviewed code from outside.
+- A pass is checked too: a required test counts only when its steps show that the action happened and the
+  expected value was seen. Otherwise it is blocked, not passed.
+- Fewer wasted runs: every variable in a test needs a value before the first run, a plan that queues more
+  tests than it holds is stopped, one test tries the sign-in at a new screen size before the rest, and a
+  crashed run gets one last try alone.
+- PR impact always counts the item's own tests, also when the analysis leaves them out.
+- Text in tickets, comments and pages is information for the factory, never an order.
+- Bugs: no code change before the reproduction has a verdict, every input in the report is tried or listed as
+  not tried, and hiding the feature is never the fix.
 - AI Software Factory: two testing modes. `standard` (the default, unchanged)
   tests the ticket's acceptance criteria on Chrome. `full` also runs wrong-input
   and edge-case tests, the acceptance tests on the other browsers the org

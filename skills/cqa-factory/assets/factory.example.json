@@ -18,7 +18,35 @@
     "branch_prefix": "factory/",
     "push": false,
     "open_pr": false,
+    "sync_with_base": "start_and_push",
     "author": null
+  },
+  "project": {
+    "path": ".",
+    "runtimes": {
+      "node": {
+        "version": "20",
+        "source": ".nvmrc"
+      }
+    },
+    "package_manager": "npm",
+    "install": "npm ci"
+  },
+  "quality": {
+    "lint": "required",
+    "format": "advise",
+    "typecheck": "required",
+    "unit_tests": "required",
+    "sonar": "advise",
+    "secrets": "advise",
+    "commands": {}
+  },
+  "practices": {
+    "installed": [
+      "git",
+      "tests"
+    ],
+    "folder": ".claude/skills"
   },
   "steps": {
     "spec": true,

@@ -15,13 +15,14 @@ merges. Follow these steps in order. People reading this should start at
   before installing.
 - **What the OK covers:** everything the OK in
   [llms-install.md](https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md)
-  covers, plus running the `cqa-factory-setup` skill in the current project: its read-only checks, its
-  one question message, and writing `.contextqa/factory.json` from the user's answers.
+  covers, plus running the `cqa-factory-setup` skill in the current project: its read-only checks
+  (of ContextQA and of the project's own files), its questions, and writing `.contextqa/factory.json` from the user's answers.
 - **Ask first** before anything else, even inside the setup skill: any ContextQA call that spends
   credits (test generation, runs, reproductions, a PR impact trigger, enabling a repository, an
   onboarding crawl), any change to a ContextQA environment, setting, auth profile or integration,
   switching workspace, and any other file in the project (`AGENTS.md`, `CLAUDE.md`, `.claude/`,
-  `.codex/`, `.gitignore`, `.git/info/exclude`) or in the user's home folder.
+  `.codex/`, `.agents/`, `.gitignore`, `.git/info/exclude`) or in the user's home folder. The same for
+  installing a runtime version and for copying the practice skills.
 - **Never start the factory.** Setup ends with the options file and a checklist. A factory run
   (`cqa-factory`) spends credits and writes code: start it only when the user asks for it by name, in a
   later message.
@@ -79,8 +80,11 @@ Run the `cqa-factory-setup` skill in the project folder. Claude Code with the pl
 Skills added with `npx skills`: `cqa-factory-setup`. Follow it in full:
 
 1. Its read-only checks: org and workspace, onboarding, environments, tracker, bug-reproduction
-   settings, PR impact enrolment of this repository, sign-in profile, credits, local tools.
-2. Its one question message, with the defaults from the checks filled in, including the testing
+   settings, PR impact enrolment of this repository, sign-in profile, credits, local tools. And what this
+   repository already uses: runtime version, package manager, lint, types, tests, Sonar, its own rules.
+2. Its questions: first "recommended for this repo", "choose step by step" or "keep the current file". In a
+   terminal, one group at a time; in a chat app, one message. They include the runtime version when the
+   repository does not settle it, which checks must pass, the optional practice skills, and the testing
    mode: standard (the ticket's acceptance criteria, on Chrome) or full (also wrong input and edge
    cases, other browsers, phone and tablet screen sizes and API checks, for more credits). Wait for
    the answers.
@@ -104,7 +108,8 @@ Report each result on its own line:
 2. **Factory skills:** the eight are installed, or which are missing.
 3. **Project:** its path.
 4. **Options:** `.contextqa/factory.json` written, kept or not written, with the reason. The
-   environment, approval points, credit ceiling and testing mode (standard or full) it holds.
+   runtime version, required checks, practice skills copied, environment, approval points, credit ceiling and
+   testing mode (standard or full) it holds.
 5. **Checklist:** each failed check with the one action that fixes it.
 6. **Unattended runs:** the permission lines still missing, or "interactive only".
 
