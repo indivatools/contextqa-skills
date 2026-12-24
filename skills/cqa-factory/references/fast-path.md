@@ -48,7 +48,13 @@ cases per screen, locators that worked. Missing or incomplete → look once, all
 ## 3. Criteria and the card
 
 Look, write the criteria, show the card ([go-card.md](go-card.md)). Its checks are the criteria in the user's words. Size and existing cases
-(sections 1 and 2) are part of the look. After the "go", write `specs/<ID>.md` in under a page:
+(sections 1 and 2) are part of the look.
+
+**After the "go", before the first edit: the branch.** `git fetch origin`, then a new branch from the latest `origin/<git.base_branch>`
+(`git.sync_with_base` `off`, or no remote → from the local one). Name: the repo's own rule, else `<git.branch_prefix><id>-<short-name>`, lower
+case. Never build on the base branch. Uncommitted changes that are not yours → stop and ask.
+
+Then write `specs/<ID>.md` in under a page:
 - `AC-1` to `AC-n`: who does what, where, and what they then see. Every "done when" of the request is covered.
 - **What else uses this.** Search the code for every caller of what you will change. Each other screen or flow
   that can behave differently gets one `keeps` line ("the old filter still works"). Most defects that get past an agent are here.
@@ -128,10 +134,10 @@ A ticket in a connected tracker, where ContextQA's own reproduction must be writ
 ## 8. Local checks and review
 
 Follow the repo's rules and `quality` (`cqa-build`, sections 1a and 3, only if you have not read them for this repo in this session).
-**Before the new build is served**, together: lint, types, the unit tests of the changed area, and the review (section 1) by
-`cqa-reviewer` with the spec and the diff. In our builds the review found most of the real mistakes. Found after the runs, each one costs a second
-round; found before, none. Fix them first. While it reads, finish the cases and check the address.
-The full unit suite once, before the commit. Commit before the final runs, so each run has a commit it belongs to. Then `cqa-build` section 6 for a push or a PR if the options allow it.
+**Before the new build is served**: commit on the branch, because the reviewer reads only what is committed. Then together: lint, types, the unit
+tests of the changed area, and the review (section 1) by `cqa-reviewer` with the spec and the branch name. In our builds the review found most of the real mistakes. Found
+after the runs, each one costs a second round; found before, none. Fix them first. While it reads, finish the cases and check the address.
+The full unit suite once, after the last fix. Commit the fixes before the final runs, so each run has a commit it belongs to. Then `cqa-build` section 6 for a push or a PR if the options allow it.
 
 ## 9. The receipt
 

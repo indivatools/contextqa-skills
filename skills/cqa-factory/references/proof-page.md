@@ -1,15 +1,18 @@
 # The proof page
 
 One page per run that answers "does it work?" for someone who reads no code: the request, the bug on video, the fix on video, each check with a
-link to its run, what earlier tests ran again, and what nobody checked. It works offline and can be sent to a colleague as it is.
+link to its run, what earlier tests ran again, and what nobody checked. It works offline. Up to 25 MB of videos are inside the page, so it can be
+sent as one file; above that the script says so, and the page goes together with its `media` folder.
 
-A script makes it and decides the verdict from the run results. It does not take your word for "done".
+A script makes it and decides the verdict from the run results you copy into `proof.json`. It does not take your word for "done", and every
+result links to its run, so anyone can compare.
 
 ## Make it
 
 1. For every run on the page, `get_test_case_results` with `result_id` (about 800 tokens). Don't use `get_execution_step_details` for this.
 2. Write `<run folder>/proof.json`. Copy the result fields as they are; never fill one in from memory.
-3. `node <this skill's folder>/scripts/proof-page.cjs <run folder>/proof.json`. It saves the videos in the run folder and writes `proof.html`.
+3. `node <this skill's folder>/scripts/proof-page.cjs <run folder>/proof.json` (Node 18 or later, also when the repo uses an older one). It
+   saves the videos in the run folder and writes `proof.html`.
    The video links in the results work for one hour: run it soon after reading them. No Node → give the receipts and the run links, and say so.
    The user does not want videos on their machine → leave `recording` out of every run: the page then links to the runs instead.
 4. Exit code 2 = at least one item is "Not proven", with the reasons. Do what is missing and run it again. Not possible → the item stays "Not
@@ -37,6 +40,8 @@ A script makes it and decides the verdict from the run results. It does not take
    "11761": {"result": "SUCCESS", "passed_steps": 22, "total_steps": 22, "url": "...", "recording": "...", "build": "d78616a0"}}}
 ```
 
+- `type`: `bug`, `feature` or `enhancement`. A bug needs a run that failed at the symptom on the old build; a run that stopped at the sign-in or never
+  started did not show the bug, so don't list it as `before_run`.
 - `status`: `done`, `needs_person` or `not_done`; the last two with `reason`, in one sentence the user can act on.
 - `build`: the commit the address served during that run. `commit`: the finished commit. They must match for the last runs.
 - `by`: `contextqa`, `unit`, `local`, or `none` when nobody checked it.

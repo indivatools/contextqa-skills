@@ -384,13 +384,20 @@ function pinFileSignals(repo, name, rt, file) {
   return [];
 }
 
+// Java 8 and older call themselves 1.8; images and CI call them 8.
+const modernJava = (v) => v.replace(/^1\.(?=\d)/, '');
+
 function installedVersions(name, rt) {
   let active = null;
   if (name === 'node') active = run('node', ['--version']);
   else if (name === 'java') {
     try { active = require('child_process').spawnSync('java', ['-version'], { encoding: 'utf8', timeout: 8000 }).stderr; } catch (e) { active = null; }
+  } else if (name === 'python') {
+    // On Windows the command is python or py, not python3.
+    active = run('python3', ['--version']) || run('python', ['--version']) || run('py', ['-3', '--version']);
   } else active = run(rt.command[0], rt.command[1]);
   active = active && first(active, /(\d+\.\d+(?:\.\d+)?|\b\d+\b)/);
+  if (active && name === 'java') active = modernJava(active);
   const home = os.homedir();
   const dirs = {
     node: [[process.env.NVM_DIR || path.join(home, '.nvm'), 'versions/node', 'nvm'],
@@ -401,6 +408,11 @@ function installedVersions(name, rt) {
     ruby: [[process.env.RBENV_ROOT || path.join(home, '.rbenv'), 'versions', 'rbenv']],
     java: [[process.env.SDKMAN_DIR || path.join(home, '.sdkman'), 'candidates/java', 'sdkman']],
   }[name] || [];
+  if (name === 'node' && process.platform === 'win32') {
+    dirs.push([process.env.NVM_HOME || path.join(home, 'AppData/Roaming/nvm'), '', 'nvm-windows'],
+      [path.join(process.env.APPDATA || path.join(home, 'AppData/Roaming'), 'fnm'), 'node-versions', 'fnm'],
+      [path.join(process.env.LOCALAPPDATA || path.join(home, 'AppData/Local'), 'Volta'), 'tools/image/node', 'volta']);
+  }
   const asdfName = name === 'node' ? 'nodejs' : name;
   dirs.push([process.env.ASDF_DATA_DIR || path.join(home, '.asdf'), 'installs/' + asdfName, 'asdf']);
   dirs.push([process.env.MISE_DATA_DIR || path.join(home, '.local/share/mise'), 'installs/' + name, 'mise']);
@@ -424,7 +436,7 @@ function installedVersions(name, rt) {
   if (name === 'java') {
     list('/Library/Java/JavaVirtualMachines').concat(list('/usr/lib/jvm')).forEach((d) => {
       const v = first(d, /(\d+(?:\.\d+)*)/);
-      if (v) add(v.replace(/^1\./, ''), 'system');
+      if (v) add(modernJava(v), 'system');
     });
   }
   if (name === 'python') {
@@ -501,6 +513,7 @@ function detectRuntimes(repo, files, dir) {
       }
     });
     repo.files.filter(isCi).forEach((f) => { signals = signals.concat(ciSignals(repo.read(f), f, rt)); });
+    if (name === 'java') signals = signals.map((s) => (s.unreadable ? s : { ...s, version: modernJava(s.version) }));
     const seen = new Set();
     signals = signals.filter((s) => {
       const k = [s.kind, s.file, s.version].join('|');

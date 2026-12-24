@@ -17,12 +17,15 @@ these lines to the request's card (`cqa-factory` `references/go-card.md`, sectio
 - the workspace and the environment. None fits, or it has no address this repo's app answers on → the change you propose (a tunnel, a new environment);
 - the sign-in: the profile, or "one shared sign-in case"; a missing password → the link where the user enters it, never the chat;
 - the runtime version and the checks that must pass, from the repo's own files;
-- the note (`assets/AGENTS.md.snippet`) in the repo's `AGENTS.md`, and `CLAUDE.md` for Claude Code. Reason: "so that next time a plain
-  sentence is enough". Without it an agent sometimes does the work without the factory. The note is there already → no line.
-  They keep the options out of git → for Claude Code put it in `CLAUDE.local.md` and exclude that file too.
+- where the options are kept: "only on this machine" (the default), or shared with the team when the user says so. Don't ask it as a question;
+- the note (`assets/AGENTS.md.snippet`). Reason: "so that next time a plain sentence is enough". Without it an agent sometimes does the work
+  without the factory. Only on this machine → Claude Code reads it from `CLAUDE.local.md`; exclude that file from git too. Another agent has no
+  such file → no note, and say that `cqa-factory` starts it by name. Shared → in the repo's `AGENTS.md`, and `CLAUDE.md` for Claude Code.
+  The note is there already → no line.
 
 Everything else is the "Recommended" choice of section 3 with its fixed limits: no push, no PR, every approval `ask`, credit ceilings
-at the defaults, standard testing. After the "go", write the file (section 4, steps 1 and 3) and add the note at the end of what is there, in a commit of its own. In the end say one line: "Change any of this with
+at the defaults, standard testing. After the "go", write the file (section 4, step 1, and step 3 without its question) and add the note at the end of what is there. Shared →
+both in one commit on a branch of their own, never on the item's branch. In the end say one line: "Change any of this with
 'change my factory options'."
 Not connected, or the wrong workspace → that comes first, before the card.
 
@@ -245,7 +248,8 @@ Nobody is forced. Show the list, recommend, and let the user take all, some or n
    - Write their names to `practices.installed`. Removing one = delete its folder and its name.
 3. Show the file. Ask: commit it for the team (with the practice skills), or keep it local? Local → add
    `.contextqa/` and the copied folders to `.git/info/exclude`. Commit → on a branch, by the repo's own commit
-   rules, only these files, and no push without a yes.
+   rules, only these files, and no push without a yes. Then still add `.contextqa/runs/` to `.git/info/exclude`: the run folders hold
+   videos and are never committed.
 4. Print a checklist of the checks in section 2: each passed or failed, and for each failure the one action that fixes it. Add
    the checks the repo does not have yet, as suggestions.
 

@@ -41,7 +41,7 @@ Data                <what the tests change, and that it is put back> | nothing i
 I can't check       <what, and why> | nothing
 Risk                <the one thing most likely to go wrong, and who would notice>
 Cost                about <n> credits (your limit: <n> per item) · about <minutes, only from this repo's earlier items>
-At the end          one page with the result and the run videos, saved in this repo's run folder
+At the end          one page with the result and the run videos, saved in this repo's run folder (never committed)
 I need to set up    <each change to a ContextQA environment or setting, secrets masked>     (only when there is one)
 Questions           <only one whose answer changes the result>                              (only when there is one)
 
@@ -59,7 +59,10 @@ Say **go**, or tell me what to change.
 - A second fault you found on the way → one question, two lines: what the user sees, and what fixing it could break.
 - No earlier item in this repo → leave the minutes out. Never guess them.
 - The repo's rules want an OK before a commit, a long test run or a new package → put it on the card ("commit on branch X"), so the "go" covers it.
-- Cost: count the steps ([credits.md](credits.md)). Everything on the card is in it: old build, new build, older tests.
+- Cost: count the steps ([credits.md](credits.md)). Everything on the card is in it: old build, new build, older tests. The factory may open a PR
+  and `steps.pr_impact` is on → add "+ 10 credits and the tests it picks, when the pull request opens".
+- The environment is `preview` → there is no build to test before a push. Put it under "I need to set up": "push the branch <name>, so that its
+  preview gets built". This "go" then covers that push, and nothing else: no PR.
 
 ## 3. What "go" covers
 
@@ -69,7 +72,7 @@ Say **go**, or tell me what to change.
 | both `auto` | Show the card and go on without waiting |
 
 "Go" is a yes to **what the card shows**: the checks, the tests, the address, the data, the cost and the lines under "I need to set
-up". It is not a yes to a push, a PR or a ticket update: those keep their own approval. Something on the card turns out different (another
+up". It is not a yes to a push the card doesn't name, a PR or a ticket update: those keep their own approval. Something on the card turns out different (another
 address, more credits, a check that cannot be done, a bigger change) → stop and show only what changed.
 An answer that changes a line → change it, show that line, go on. Don't show the whole card again.
 

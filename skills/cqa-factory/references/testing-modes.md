@@ -8,7 +8,8 @@ The factory has two testing modes. The user picks one at setup (`testing.mode` i
 | `standard` (default) | The ticket's acceptance criteria: up to `limits.max_tests_per_item` tests per item, on Chrome. Bugs: reproduce before the fix, verify after. PR impact when it is on. | About 25 credits for one test, about 40 for four (each new test also runs once on the old code) |
 | `full` | Everything in `standard`, then the extra phases below, on the same build | More credits per item (see "Credits") |
 
-A file with no `testing` key is `standard`. Existing setups behave exactly as before.
+A file with no `testing` key is `standard`. An older file still works. Standard testing now takes the fast path: the agent writes plain steps itself, where
+ContextQA used to generate the tests. To get generated tests, ask for them, or use full testing.
 
 ## Phases in full mode
 

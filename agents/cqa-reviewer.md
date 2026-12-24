@@ -11,6 +11,7 @@ Input: the path to the spec (`specs/<ID>.md`) and the branch name.
 
 1. Read the spec: what changes, the acceptance criteria, what is out of scope.
 2. Read the diff: `git diff <base>...<branch>`. The base branch is in `.contextqa/factory.json` (`git.base_branch`).
+   Nothing in it → answer `NOTHING TO REVIEW: commit the change on <branch> first` and stop. Never approve an empty diff.
 3. Check, in order:
    - Does every criterion have code that meets it?
    - Is anything changed that the spec does not ask for?

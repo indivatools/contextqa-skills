@@ -122,7 +122,7 @@ the real app, and a person merges. Options live in `.contextqa/factory.json` in 
 | Skill | Use when |
 |---|---|
 | **`cqa-factory-setup`** | Set the factory up in a repo, or change its options. Reads the repo first (Node, Java or Python version, package manager, lint, types, tests, Sonar), then you take the recommended settings or choose group by group: the checks that must pass, good-practice skills, steps, approvals, credit ceiling, testing mode, ContextQA environment. Checks your ContextQA account read-only and writes `.contextqa/factory.json`. |
-| **`cqa-factory`** | Run the factory on a backlog (ticket ids or `.contextqa/backlog.md`): every item through the stages below, with a credit ledger, per-item stop rules and a board. Runs only when you ask for it by name. |
+| **`cqa-factory`** | Run the factory on a backlog (ticket ids or `.contextqa/backlog.md`): every item through the stages below, with a credit ledger, per-item stop rules and a board. Starts when you ask for it by name, or ask in plain words for something to be fixed or built and tested with ContextQA; nothing is built or paid for before your "go". |
 | **`cqa-spec-to-tests`** | Turn a request into numbered acceptance criteria, have ContextQA generate tests from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. |
 | **`cqa-build`** | Build one item: the smallest change on a new branch, the repo's own checks, a build ContextQA can reach, a second-agent review, and a push or PR only if the options allow. |
 | **`cqa-run-and-verify`** | Run an item's tests on the real build, read the evidence for each failure, tell an app bug from a test or environment problem, fix the app in capped rounds, and report pass or fail per criterion. Never changes what a test checks. |
@@ -136,8 +136,8 @@ tests, Sonar, secret scan) must pass before an item is done, which only report, 
 also copy short practice skills into your repo, all or only the ones you pick: git, code style, tests, Sonar,
 security and coding. Your repo's own rules always win over them.
 
-**Proof, not promises.** New tests first run on the old code, where they must fail. The approved tests are
-compared at the end, so a changed check is always shown. Each item ends with a short card, also in its pull
+**Proof, not promises.** A bug's test first runs on the old build, where it must fail. A corrected test step is written down with its
+old and new value. Full testing also compares the approved tests at the end, so a changed check is always shown. Each item ends with a short card, also in its pull
 request: what the coding agent claimed, what the real run showed before and after, and what nobody checked.
 
 **Two testing modes.** You pick one at setup, and can change it for one run in the prompt.

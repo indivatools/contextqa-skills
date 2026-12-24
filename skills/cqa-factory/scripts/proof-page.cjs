@@ -12,6 +12,9 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeA
 const link = (url, text) => (/^https?:\/\//i.test(url || '') ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + '</a>' : esc(text));
 const sameCommit = (a, b) => Boolean(a && b) && (a.startsWith(b) || b.startsWith(a)) && Math.min(a.length, b.length) >= 7;
 const passed = (r) => r.result === 'SUCCESS' && r.passed_steps === r.total_steps && r.total_steps > 0;
+// A run shows the bug only when it really ran, failed, and ran on another build than the finished one.
+const showsBug = (r, item) => Boolean(r) && r.result === 'FAILURE' && r.total_steps > 0 && String(r.build || '').length >= 7 && !sameCommit(r.build, item.commit);
+const TYPES = ['bug', 'feature', 'enhancement'];
 
 // What the results do not support, in words for the page. Empty = the item is proven.
 function problems(item, runs) {
@@ -32,7 +35,9 @@ function problems(item, runs) {
   const tested = checks.filter((c) => c.by === 'contextqa' && c.kind !== 'keeps' && c.before_run);
   tested.filter((c) => runs[c.before_run] && passed(runs[c.before_run]))
     .forEach((c) => out.push(c.text + ': it also passed before the change, so it does not show the change works'));
-  if (item.type === 'bug' && !checks.some((c) => c.kind !== 'keeps' && (c.by === 'contextqa' ? runs[c.before_run] && !passed(runs[c.before_run]) : c.before === 'failed'))) {
+  const type = String(item.type || '').toLowerCase();
+  if (!TYPES.includes(type)) out.push('It does not say if this is a bug, a feature or an enhancement');
+  if (type === 'bug' && !checks.some((c) => c.kind !== 'keeps' && (c.by === 'contextqa' ? showsBug(runs[c.before_run], item) : c.before === 'failed'))) {
     out.push('The bug was never seen on the old build');
   }
   list(item.guards).forEach((g) => need(g.run, 'Older test "' + g.name + '"'));
@@ -43,7 +48,8 @@ function problems(item, runs) {
 function verdict(item, runs) {
   if (item.status !== 'done') return { kind: item.status === 'needs_person' ? 'person' : 'stopped', label: item.status === 'needs_person' ? 'Needs you' : 'Not done', why: [item.reason || 'No reason given'] };
   const why = problems(item, runs);
-  return why.length ? { kind: 'unproven', label: 'Not proven', why } : { kind: 'done', label: 'Done', why };
+  if (why.length) return { kind: 'unproven', label: 'Not proven', why };
+  return { kind: 'done', label: list(item.checks).some((c) => c.by === 'contextqa') ? 'Done' : 'Done, no browser run', why };
 }
 
 async function saveVideos(runs, folder) {
@@ -53,13 +59,17 @@ async function saveVideos(runs, folder) {
     const file = path.join(media, id + '.webm');
     try {
       const res = await fetch(run.recording, { signal: AbortSignal.timeout(60000) });
-      if (!res.ok || Number(res.headers.get('content-length') || 0) > VIDEO_LIMIT) throw new Error('HTTP ' + res.status);
+      if (!res.ok || Number(res.headers.get('content-length') || 0) > VIDEO_LIMIT) {
+        console.error('Video of run ' + id + ' not saved: ' + (res.ok ? 'it is too large' : 'HTTP ' + res.status));
+        delete run.recording;
+        continue;
+      }
       fs.mkdirSync(media, { recursive: true });
       fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
       run.recording = 'media/' + id + '.webm';
     } catch (e) {
-      console.error('Video of run ' + id + ' not saved: ' + e.message);
-      delete run.recording;
+      // The link stays in proof.json, never on the page, so that running this again can still save the video.
+      console.error('Video of run ' + id + ' not saved, run this again: ' + e.message);
     }
   }
 }
@@ -151,8 +161,10 @@ async function main(file) {
   await saveVideos(proof.runs, folder);
   fs.writeFileSync(file, JSON.stringify(proof, null, 1));
   const out = path.join(folder, 'proof.html');
-  fs.writeFileSync(out, pageHtml(proof, videoSources(proof.runs, folder)));
+  const videos = videoSources(proof.runs, folder);
+  fs.writeFileSync(out, pageHtml(proof, videos));
   console.log(out);
+  if (Object.values(videos).some((v) => v.startsWith('media/'))) console.log('The videos are too large to put inside the page: send the page together with its media folder.');
   let bad = 0;
   list(proof.items).forEach((i) => {
     const v = verdict(i, proof.runs);
@@ -163,6 +175,7 @@ async function main(file) {
 }
 
 if (require.main === module) {
+  if (typeof fetch !== 'function') { console.error('This needs Node 18 or later. Nothing was changed.'); process.exit(1); }
   if (!process.argv[2]) { console.error('Usage: node proof-page.cjs <run folder>/proof.json'); process.exit(1); }
   main(process.argv[2]).catch((e) => { console.error(e.message); process.exit(1); });
 }

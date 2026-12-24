@@ -24,8 +24,8 @@ merges. Follow these steps in order. People reading this should start at
   `.codex/`, `.agents/`, `.gitignore`, `.git/info/exclude`) or in the user's home folder. The same for
   installing a runtime version and for copying the practice skills.
 - **Never start the factory.** Setup ends with the options file and a checklist. A factory run
-  (`cqa-factory`) spends credits and writes code: start it only when the user asks for it by name, in a
-  later message.
+  (`cqa-factory`) spends credits and writes code: start it only when the user asks for
+  something to be fixed or built, in a later message. It still waits for their "go" first.
 - **Secrets.** Never ask for a password, token or API key in chat, and never write one to a file. The
   user signs in only in the browser page the MCP client opens. `.contextqa/factory.json` holds no
   secrets.

@@ -18,6 +18,7 @@ const kind = (item, r = runs()) => verdict(item, r).kind;
 
 test('a bug that failed before and passed after on the finished build is done', () => {
   assert.deepStrictEqual(verdict(bug(), runs()), { kind: 'done', label: 'Done', why: [] });
+  assert.strictEqual(kind(bug({ type: 'Bug' })), 'done');
 });
 
 test('done is refused when the results do not show it', () => {
@@ -36,11 +37,23 @@ test('done is refused when the results do not show it', () => {
   assert.strictEqual(kind(bug({ checks: [...bug().checks, { text: 'Offline', by: 'none' }] })), 'unproven', 'a check nobody ran');
   assert.strictEqual(kind(bug({ checks: [...bug().checks, { text: 'Rounding', by: 'unit' }] })), 'unproven', 'a unit test without a result');
   assert.strictEqual(kind(bug({ not_checked: undefined })), 'unproven', 'it does not say what was not checked');
+  assert.strictEqual(kind(bug(), change(1, { result: 'ABORTED', passed_steps: 0, total_steps: 0 })), 'unproven', 'the run before the fix never ran');
+  assert.strictEqual(kind(bug(), { ...runs(), 1: {} }), 'unproven', 'the run before the fix has no result');
+  assert.strictEqual(kind(bug(), change(1, { build: 'bbbbbbb2' })), 'unproven', 'the bug was seen on the finished build');
+  assert.strictEqual(kind(bug(), change(1, { build: undefined })), 'unproven', 'nobody knows on which build the bug was seen');
+  assert.strictEqual(kind(bug({ type: 'Bug', checks: [{ ...bug().checks[0], before_run: null }] })), 'unproven', 'a bug in capitals is still a bug');
+  assert.strictEqual(kind(bug(), change(1, { result: 'ABORTED', passed_steps: 2 })), 'unproven', 'the run before the fix was stopped');
+  assert.strictEqual(kind(bug({ type: 'chore' })), 'unproven', 'an unknown type');
 });
 
 test('a feature needs no failing run, and an unfinished item keeps its reason', () => {
   assert.strictEqual(kind(bug({ type: 'feature', checks: [{ ...bug().checks[0], before_run: null }] })), 'done');
   assert.deepStrictEqual(verdict(bug({ status: 'needs_person', reason: 'Changes who can sign in' }), runs()), { kind: 'person', label: 'Needs you', why: ['Changes who can sign in'] });
+});
+
+test('done without a browser run says so', () => {
+  const unit = [{ text: 'Rounding', by: 'unit', before: 'failed', result: 'passed' }];
+  assert.strictEqual(verdict(bug({ checks: unit }), runs()).label, 'Done, no browser run');
 });
 
 test('the headline counts only proven items and names the rest', () => {
@@ -55,15 +68,19 @@ test('text from a ticket or a page cannot run on the proof page', () => {
   assert.ok(!html.includes('href="javascript:'));
 });
 
-test('a saved video replaces its signed link, and a failed one leaves no link behind', async (t) => {
+test('a saved video replaces its signed link, a refused link is removed, and one without an answer can be tried again', async (t) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-'));
   t.after(() => fs.rmSync(folder, { recursive: true }));
   t.mock.method(console, 'error', () => {});
-  t.mock.method(globalThis, 'fetch', async (url) => (url.includes('ok') ? new Response('video') : new Response('', { status: 403 })));
-  const r = { 1: { recording: 'https://files.example.com/ok.webm?signature=abc' }, 2: { recording: 'https://files.example.com/old.webm?signature=abc' }, '../3': { recording: 'https://files.example.com/ok.webm' } };
+  t.mock.method(globalThis, 'fetch', async (url) => {
+    if (url.includes('offline')) throw new Error('no network');
+    return url.includes('ok') ? new Response('video') : new Response('', { status: 403 });
+  });
+  const r = { 1: { recording: 'https://files.example.com/ok.webm?signature=abc' }, 2: { recording: 'https://files.example.com/old.webm?signature=abc' }, 4: { recording: 'https://files.example.com/offline.webm' }, '../3': { recording: 'https://files.example.com/ok.webm' } };
   await saveVideos(r, folder);
   assert.strictEqual(r[1].recording, 'media/1.webm');
   assert.strictEqual(fs.readFileSync(path.join(folder, 'media', '1.webm'), 'utf8'), 'video');
   assert.strictEqual(r[2].recording, undefined);
+  assert.strictEqual(r[4].recording, 'https://files.example.com/offline.webm', 'no answer: the next try still has the link');
   assert.deepStrictEqual(fs.readdirSync(folder), ['media']);
 });

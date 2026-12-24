@@ -15,9 +15,9 @@ This repo uses ContextQA to test what the agent builds.
   silence them.
 - Follow the practice skills in the folder named in `practices.folder`, when there are any.
 - Use only the ContextQA MCP server named in `mcp_server`.
-- ContextQA writes and owns the tests. Never change what a ContextQA test checks to make it pass.
-  Only a test's data (a value it types or picks, a variable) may be repaired, with the evidence
-  written to the run folder first, then re-run.
+- Never change what a ContextQA test checks to make it pass. A step you wrote with a wrong locator or text may be corrected, with the
+  old and the new value written down. In a test ContextQA generated, only its data (a value it types or picks, a variable) may be
+  repaired, with the evidence written to the run folder first. Then run it again.
 - A person merges, whatever the scorecard's GO / NO-GO says. Never merge a PR or a branch. Never push to the base branch.
 - Before any billable ContextQA call, write the estimate to the run's `ledger.jsonl` and stop at the
   ceiling.

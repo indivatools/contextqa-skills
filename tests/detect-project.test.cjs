@@ -86,6 +86,11 @@ test('range syntax', () => {
   assert.deepStrictEqual(['python-3.11.4', '21.0.2-tem', '22.12-alpine', 'node'].map(cleanVersion), ['3.11.4', '21.0.2', '22.12', null]);
 });
 
+test('Java 1.8 and Java 8 are the same version', (t) => {
+  const d = wanted(repo(t, { 'pom.xml': '<project><properties><java.version>1.8</java.version></properties></project>', Dockerfile: 'FROM eclipse-temurin:8-jre\n' }), 0, 'java');
+  assert.deepStrictEqual([d.wanted, d.action === 'ask'], ['8', false]);
+});
+
 test('an app in a subfolder uses its own version file and the root Dockerfile', (t) => {
   const dir = repo(t, { 'ui/package.json': { engines: { node: '>=20' } }, 'ui/.nvmrc': '22.12.0', Dockerfile: 'FROM node:22.12-alpine\n' });
   const d = detect(dir);

@@ -69,7 +69,7 @@ ContextQA tests what the environment URL serves. Check `environment.app_url_from
 
 - `tunnel`: rebuild or restart the local app so the tunnel serves this branch. Open the URL once and
   check it answers before any test runs.
-- `preview`: push the branch (only if `git.push` is true) and wait for its preview URL to answer. Point
+- `preview`: push the branch (only if `git.push` is true, or the user's "go" was for a card that names this push) and wait for its preview URL to answer. Point
   the run at that URL; changing the environment's URL is an `env_change` approval.
 - `fixed`: the shared URL does not serve this branch. Say so. Skip `cqa-run-and-verify` for this item
   and rely on PR impact or the release check.
@@ -82,6 +82,7 @@ Never switch branches or rebuild while a ContextQA run is in progress. It would 
 ## 5. Review
 
 **Before the new build is served and tested**, not after: a mistake found here costs no second test round.
+Commit on the branch first (section 6, the first two points): the reviewer reads only what is committed. Fixes get their own commit.
 Ask a second agent to review the diff against the spec. In Claude Code, use the plugin's `cqa-reviewer`
 subagent. In Codex, start a subagent with the same instructions. Without subagents, do the review
 yourself in a separate pass. The reviewer answers one of:
