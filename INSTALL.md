@@ -3,17 +3,38 @@
 Paste one line into any coding agent: Claude Code, Codex, Cursor, VS Code, Antigravity, Gemini CLI and
 the rest. Pick what you want set up.
 
+## Reviewable setup
+
+Use the [offline quickstart](examples/ai-software-factory/00-secure-quickstart/) to see the output before installing. For a read-only look at ContextQA, use the [official client-specific MCP guide](https://mcp.contextqa.com/docs) to connect the hosted server. Use the plugin below when you need the Factory skills and its orchestration.
+
+Before an agent installs anything, confirm:
+
+- **Source and version.** Inspect the official repository and the selected revision. For a team rollout, use a reviewed immutable commit and install from that local checkout using a client-supported local source. The commands below that name the GitHub repository use its current published source.
+- **Configuration and scope.** Show the client, files, project/user scope, server URL, and existing entry before prompting for installation. If a compatible entry already exists, reuse it. Confirm before replacing an entry, broadening scope, or enabling hooks.
+- **Sign-in.** Have the user complete the browser flow manually. Run `cqa-init` to select and confirm the account and workspace before doing any write or paid work.
+- **Project options.** Use `cqa-factory-setup` to review the target, permission boundaries, approval points and credit limits. Approve writing the options separately from installation and starting a Factory run.
+
+### Local doctor
+
+From this skills checkout, with Git and Python 3.9 or later:
+
+```sh
+python3 scripts/factory_check.py doctor --project /path/to/project
+```
+
+The command checks whether the project is a Git checkout, the Factory skill files are present in this package, and `.contextqa/factory.json` has its core objects. It does not validate permissions, install skills into a client, sign in, open a tunnel or access ContextQA. A new project reports `setup_needed` until the local configuration is ready. Use `cqa-init` and the Factory setup skill for live readiness. To disconnect, use your client's plugin and MCP management controls for this installation only, and review any project options separately.
+
 ## Just ContextQA
 
-Sets up the ContextQA skills and the hosted MCP server, and signs you in.
+Sets up the ContextQA skills and hosted MCP server, then guides you through manual sign-in.
 
 ```text
-Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and sign me in.
+Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and guide me through manual sign-in.
 ```
 
 The agent reads [`llms-install.md`](llms-install.md) and does the rest: it works out which agent it
 is, installs the plugin (all twenty-three skills and the hosted MCP server) or the skills and the
-server the way that agent supports, opens the ContextQA sign-in in your browser, checks the connection
+server the way that agent supports, guides you through manual sign-in, checks the connection
 with a read-only call and `/cqa-init`, and tells you what to try first. Running it again updates an
 existing install. It never asks for a password or token in the chat.
 
@@ -22,7 +43,7 @@ existing install. It never asks for a password or token in the chat.
 Sets up everything above, then the factory in the project you have open.
 
 ```text
-Set up the ContextQA AI Software Factory using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install-factory.md. You have my OK to install or update the ContextQA skills and MCP server, sign me in, and set up the factory in this project.
+Set up the ContextQA AI Software Factory using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install-factory.md. You have my OK to install or update the ContextQA skills and MCP server, guide me through manual sign-in, and review the factory setup in this project.
 ```
 
 The agent reads [`llms-install-factory.md`](llms-install-factory.md). It first follows

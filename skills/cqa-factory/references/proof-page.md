@@ -1,8 +1,8 @@
 # The proof page
 
-One page per run that answers "does it work?" for someone who reads no code: the request, the bug on video, the fix on video, each check with a
-link to its run, what earlier tests ran again, and what nobody checked. It works offline. Up to 25 MB of videos are inside the page, so it can be
-sent as one file; above that the script says so, and the page goes together with its `media` folder.
+One page per run with the request, evidence links for the checks that ran, and what nobody checked.
+The report renders offline. If the user approves recording export, up to 25 MB can be embedded. Above
+that, the page goes together with its `media` folder. Review and redact artifacts before sharing.
 
 A script makes it and decides the verdict from the run results you copy into `proof.json`. It does not take your word for "done", and every
 result links to its run, so anyone can compare.
@@ -11,10 +11,11 @@ result links to its run, so anyone can compare.
 
 1. For every run on the page, `get_test_case_results` with `result_id` (about 800 tokens). Don't use `get_execution_step_details` for this.
 2. Write `<run folder>/proof.json`. Copy the result fields as they are; never fill one in from memory.
-3. `node <this skill's folder>/scripts/proof-page.cjs <run folder>/proof.json` (Node 18 or later, also when the repo uses an older one). It
-   saves the videos in the run folder and writes `proof.html`.
-   The video links in the results work for one hour: run it soon after reading them. No Node → give the receipts and the run links, and say so.
-   The user does not want videos on their machine → leave `recording` out of every run: the page then links to the runs instead.
+3. Run `node <this skill's folder>/scripts/proof-page.cjs <run folder>/proof.json` (Node 18 or later).
+   This writes `proof.html` using result links only. If the user explicitly authorizes export into this
+   private folder, add `--include-videos` and use only recording links obtained directly from the
+   selected ContextQA run results. The expiring links can stop working after an hour. Keep signed
+   links and test data out of shared reports. If Node is unavailable, give the receipts and run links.
 4. Exit code 2 = at least one item is "Not proven", with the reasons. Do what is missing and run it again. Not possible → the item stays "Not
    proven" for the user too. Never edit a result, a commit or a status to change the verdict.
 5. Give the user the file as a link, and offer to open it.

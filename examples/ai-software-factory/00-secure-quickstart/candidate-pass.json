@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "phase": "candidate",
+  "deployed_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "environment": "fixture-preview",
+  "fixture": "task-persistence-v1",
+  "spec_version": "TASK-1-v1",
+  "checks": [
+    {
+      "criterion_id": "AC-1",
+      "case_id": "TASK-PERSISTENCE",
+      "case_version": "2",
+      "outcome": "passed",
+      "result_id": "synthetic-result-1",
+      "expected": "Task remains after reload.",
+      "observed": "Task appeared after reload."
+    }
+  ]
+}

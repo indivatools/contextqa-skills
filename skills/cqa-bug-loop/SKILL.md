@@ -26,6 +26,11 @@ From the report, first write down:
 - **What the reporter expects.** This is the pass rule. It comes from the report, never from the fix you have in
   mind.
 
+Record the expected baseline SHA and how its served build is confirmed before treating a reproduction as
+proof. Apply the same rule when reusing a previous result. An observation from an unbound build can help
+triage, but record the baseline as `blocked` and do not proceed as though the bug was proved on the
+intended build. The user can explicitly choose to proceed without a proven reproduction as above.
+
 The bug is behind the page (server code, late work, another service) → `cqa-factory` `references/behind-the-page.md` first: a service that
 refuses this environment looks like the bug, or hides it.
 
@@ -48,7 +53,8 @@ Pick the path by where the bug lives.
 1. Check the credit ceiling (1: it is billed as one web run).
 2. `reproduce_from_ticket` with `url` = the environment's app URL and `ticket_text` = one line on how
    to sign in (point to the environment's test user, never paste a password), a blank line, then
-   "Customer report: " and the report word for word.
+   the relevant, approved reproduction details under "Customer report". Mask unrelated customer
+   data and credentials before sending the report to the tool.
 3. Wait with `get_execution_status` (`wait=true`, `timeout` 90 or less, call again) or `poll_events`.
 4. Read the saved case (`get_test_case`). If its steps hold the literal app URL (for example a tunnel
    URL) instead of the environment's URL parameter, a later re-run after the URL changes tests a dead
@@ -59,6 +65,7 @@ Pick the path by where the bug lives.
 
 Read the verdict. A "reproduced" label is not proof on its own. Before you go on, read the failed
 step (`get_test_step_results` or `investigate_failure` with the result id) and write down:
+- the expected baseline revision, the confirmed served revision and the relevant fixture;
 - the step that failed and its own words, and the reported symptom it matches;
 - the input the reproduction actually created, as the app shows it (the stored text, the screenshot),
   next to what the step typed. An app can rewrite input (a rich-text editor turns `**x**` into bold
@@ -86,9 +93,15 @@ feature is not a fix; only the user can choose that. Never change the data the e
 
 ## 3. Verify on the fixed build
 
-- `verify_bug_fix` with the regression `test_case_id` (1 credit). Wait with `get_execution_status`.
+- Before starting, confirm the candidate binding using `cqa-build` and the approved fixture and case
+  reference (version, `updated_date` or reviewed snapshot). A missing confirmed baseline or candidate
+  binding means no verified-fix verdict. If the user explicitly skipped reproduction, describe a
+  passing candidate as a regression check only. Save candidate evidence via `cqa-factory`
+  `references/verification-evidence.md`.
 - The verify needs this branch's build at the environment URL. With one tunnel, it waits until the
   other item's run ends; build in a `git worktree` meanwhile (`cqa-factory`, section 2).
+- `verify_bug_fix` with the regression `test_case_id` (check the credit ceiling first).
+  Wait with `get_execution_status`; reconcile any ambiguous start before a second request.
 - Passed → the fix works on this build. Failed → read `investigate_failure` and go back to step 2.
   At most `limits.fix_rounds`.
 - "Fixed" needs both: it failed on the original code for the reported reason (section 1), and it passes

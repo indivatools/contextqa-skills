@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "phase": "candidate",
+  "expected_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "environment": "fixture-preview",
+  "fixture": "task-persistence-v1",
+  "spec_version": "TASK-1-v1",
+  "required": [
+    {
+      "criterion_id": "AC-1",
+      "case_id": "TASK-PERSISTENCE",
+      "case_version": "2"
+    }
+  ]
+}

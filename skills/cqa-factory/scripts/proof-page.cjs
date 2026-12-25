@@ -154,14 +154,17 @@ function pageHtml(proof, videos) {
     + '<p class="quiet">' + esc([proof.project, proof.date].filter(Boolean).join(' · ')) + ' · A person decides and merges. Each result links to its run.</p>' + index + items.map((i) => itemHtml(i, runs, videos)).join('') + '</main><script>' + js + '</script></body></html>';
 }
 
-async function main(file) {
+async function main(file, includeVideos) {
   const folder = path.dirname(path.resolve(file));
   const proof = JSON.parse(fs.readFileSync(file, 'utf8'));
   proof.runs = proof.runs || {};
-  await saveVideos(proof.runs, folder);
-  fs.writeFileSync(file, JSON.stringify(proof, null, 1));
+  let videos = {};
+  if (includeVideos) {
+    await saveVideos(proof.runs, folder);
+    fs.writeFileSync(file, JSON.stringify(proof, null, 1));
+    videos = videoSources(proof.runs, folder);
+  }
   const out = path.join(folder, 'proof.html');
-  const videos = videoSources(proof.runs, folder);
   fs.writeFileSync(out, pageHtml(proof, videos));
   console.log(out);
   if (Object.values(videos).some((v) => v.startsWith('media/'))) console.log('The videos are too large to put inside the page: send the page together with its media folder.');
@@ -176,7 +179,11 @@ async function main(file) {
 
 if (require.main === module) {
   if (typeof fetch !== 'function') { console.error('This needs Node 18 or later. Nothing was changed.'); process.exit(1); }
-  if (!process.argv[2]) { console.error('Usage: node proof-page.cjs <run folder>/proof.json'); process.exit(1); }
-  main(process.argv[2]).catch((e) => { console.error(e.message); process.exit(1); });
+  const [file, ...flags] = process.argv.slice(2);
+  if (!file || flags.length > 1 || (flags.length && flags[0] !== '--include-videos')) {
+    console.error('Usage: node proof-page.cjs <run folder>/proof.json [--include-videos]');
+    process.exit(1);
+  }
+  main(file, flags[0] === '--include-videos').catch((e) => { console.error(e.message); process.exit(1); });
 }
 module.exports = { problems, verdict, pageHtml, saveVideos };

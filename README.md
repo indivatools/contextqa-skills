@@ -1,6 +1,6 @@
 # ContextQA Agent Skills
 
-Twenty-three agent skills that drive the [ContextQA](https://contextqa.com) MCP from
+Twenty-three agent skills that drive the [ContextQA](https://contextqa.com/?utm_source=github&utm_medium=developer_referral&utm_campaign=contextqa_skills&utm_content=readme_intro) MCP from
 any compatible coding agent — Claude Code, Codex CLI, Cursor, Antigravity,
 Claude Desktop, and the rest. Eight of them run the **AI Software Factory**: a
 backlog item goes from spec to ContextQA tests, build, a run on the real app, PR
@@ -13,15 +13,26 @@ skills know what Ship includes (crawl-generated tests, one enrolled repo, PR
 impact, bug reproduction, metered credits) and what it does not (mobile testing,
 multi-repo), so they don't plan work a Ship org cannot do.
 
+## Start here
+
+| I want to… | Start with | What I should see |
+| --- | --- | --- |
+| Try the Factory without signing in | [Run the offline example](examples/ai-software-factory/00-secure-quickstart/) | One complete receipt and one hold caused by a stale deployed build |
+| Connect my coding client | [Review first-party MCP setup](INSTALL.md#reviewable-setup) and use `cqa-init` | The account, workspace and tool availability |
+| Verify one bug fix or feature | [Choose a workflow profile](examples/ai-software-factory/00-secure-quickstart/#2-connect-a-trusted-checkout), then use `cqa-factory-setup` | A reviewed environment, scope, approval policy and credit ceiling |
+| Run the Factory | Explicitly invoke `cqa-factory` with one approved ticket after setup | Acceptance results tied to the deployed revision, an evidence summary ready for human review |
+
+The [local doctor](INSTALL.md#local-doctor) diagnoses the skills checkout and project options without changing them. The [scoped-authority guide](examples/ai-software-factory/00-secure-quickstart/SECURITY.md) covers trusted sources, test data, restricted actions and release evidence.
+
 ## Install
 
 Paste one line into your coding agent. Pick what you want set up.
 
-**Just ContextQA.** Installs the skills and the hosted MCP server the right way for that agent, opens
-the sign-in in your browser and checks the connection.
+**Just ContextQA.** Installs the skills and the hosted MCP server the right way for that agent, guides you through
+manual sign-in and checks the connection.
 
 ```text
-Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and sign me in.
+Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md. You have my OK to install or update the ContextQA skills and MCP server and guide me through manual sign-in.
 ```
 
 **The AI Software Factory.** Does everything the first line does, then sets the factory up in the
@@ -30,7 +41,7 @@ environment and tracker, lets you take the recommended settings or choose them, 
 `.contextqa/factory.json`. It does not start a factory run or spend credits.
 
 ```text
-Set up the ContextQA AI Software Factory using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install-factory.md. You have my OK to install or update the ContextQA skills and MCP server, sign me in, and set up the factory in this project.
+Set up the ContextQA AI Software Factory using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install-factory.md. You have my OK to install or update the ContextQA skills and MCP server, guide me through manual sign-in, and review the factory setup in this project.
 ```
 
 What each one does: [INSTALL.md](INSTALL.md). The short forms, by hand:

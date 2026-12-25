@@ -69,8 +69,9 @@ A line you cannot check on a screen → say how you check it instead (a unit tes
 1. Write the case from the card: the report's steps, then what the user should see **in the report's own terms**, then every
    other criterion that can go in the same flow. A check that describes your fix ("the panel is hidden") instead of what the
    report asks for proves only that you made your fix.
-2. Start it on the **old build** (`execute_test_case`, no wait). The served build does not change while you edit files, so
-   write the fix and its unit test now. Do not rebuild or restart the served app yet.
+2. Start it on the **old build** (`execute_test_case`, no wait). Keep the baseline deployment immutable
+   while the test runs. Edit in a separate worktree or while serving a fixed artifact. With a watch-mode
+   server or an unpinned deployment, wait for the baseline result before making edits.
 3. Read the result. It must fail **at the step where the report's symptom shows**. Then serve the fix.
 
 | Old build | Then |
@@ -109,6 +110,14 @@ A ticket in a connected tracker, where ContextQA's own reproduction must be writ
 
 ## 7. Run and wait
 
+- Before each baseline, candidate or guard run, match the build to the expected SHA. A `tunnel`
+  needs the commit in `build.txt` and confirmation the tunnel still serves that process or artifact.
+  A `preview` needs deployed revision evidence. Confirm the approved workspace, fixture and role,
+  and compare the case version, `updated_date` or reviewed snapshot. Hold required checks when the
+  binding is missing or stale. Recheck mutable targets after execution.
+- Before candidate execution, write the approved contract from the selected checks as described in
+  [Verification evidence](verification-evidence.md#write-the-contract-and-receipt).
+
 - Start every case that can run now, in one message, without waiting. Do other work. Then one
   `get_execution_status` with `wait=true`, `timeout=90` for each, in one message.
 - `SUCCESS` and `passed_steps` = `total_steps` = the steps you wrote → passed. Don't read its steps again.
@@ -121,7 +130,7 @@ A ticket in a connected tracker, where ContextQA's own reproduction must be writ
 | A locator or text in **your step** does not match what the app rightly shows | Correct that step, and write old value → new value and why in the receipt. Never change what is checked to fit the app |
 | Data left from an earlier run | Put the data back or make the case create its own |
 | A service the build calls refused or failed (the server log or a failed request says so) | Not the page's fault and not the test's. This build sends or is set up wrong → fix it, one fix round. The service itself or its settings → `blocked`, tell the user with its own words |
-| The browser or ContextQA stopped (no result, crashed, 503) | Start it once more at once. Again → go on, and name it in the receipt |
+| The browser or ContextQA stopped (no result, crashed, 503) | Reconcile first. Retry once alone within scope and budget if no execution started or the first ended in an infrastructure failure. Keep both attempts. An active or unknown execution blocks a retry. See [Infrastructure retries](verification-evidence.md#infrastructure-retries) |
 
 - Server code changed, or a service is called → read the server log for the time of the run, **after a pass too**
   ([behind-the-page.md](behind-the-page.md), section 2). An error in the changed flow means the pass is not proven.
@@ -141,13 +150,15 @@ The full unit suite once, after the last fix. Commit the fixes before the final 
 
 ## 9. The receipt
 
+Write the candidate contract before execution and the receipt from actual run results as described in
+[Verification evidence](verification-evidence.md). Use those same results in the proof page and scorecard.
 Ten lines the user can check, in the run folder as `scorecard.md`. Then the proof page ([proof-page.md](proof-page.md)), and in the
 chat only the first line, the link to the page and what is not checked.
 
 ```
 <ID> <title>: DONE | NOT DONE | NEEDS A PERSON
 Before: <the symptom, with the run link>            (bug)
-After:  <n> of <n> criteria pass, <run links>
+After:  <n> of <n> criteria pass for <served SHA>, <run links>
 ContextQA caught: <each real problem it found that local checks had not> | nothing
 Not checked: <criteria or places without a test> | nothing
 Server log: clean | <the error> | not read (<why>)   (server code or another service only)

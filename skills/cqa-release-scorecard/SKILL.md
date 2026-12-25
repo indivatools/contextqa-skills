@@ -16,7 +16,9 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
 (waiting for the merge)" and stop here.
 
 1. Which build: the base branch after the merges, or the release environment the user names.
-   With `tunnel`, check out `git.base_branch`, rebuild, and confirm the URL answers.
+   With `tunnel`, check out `git.base_branch` and rebuild in an appropriate worktree. Check the
+   served deployment revision against the intended release SHA before executing. Missing, stale or
+   changed deployment evidence holds the release verdict. Keep candidate and release results separate.
 2. Count the cases: every test of every `done` item, plus each fixed bug's regression test. In full
    mode, the phase cases too, each on the browser or screen size it ran on in the factory run.
    Check the credit ceiling. Not enough left → run the bug regression tests first, then features in
@@ -68,7 +70,7 @@ The first line of the scorecard, before the table:
 - `**Recommendation: NO-GO.** <how many required tests failed and how many were blocked, then each
   one with its item, criterion and phase>. A person still reviews, decides and merges.` When none
   failed and some were blocked, say it plainly: "No test failed; <n> required tests were blocked
-  (<reason>)." 
+  (<reason>)."
 
 The second line names the testing mode in force and where it came from (file or prompt), and the
 phases, for example `Testing: full (from the prompt): wrong input, other browsers, screen sizes, API.`
@@ -98,7 +100,7 @@ One row per item:
 | Checks | per check in `quality`: passed / failed / blocked / excluded, with the command and commit (from `checks.md`), or the PR link for Sonar. New problems only; name the old ones on the base branch in one line. `advise` results are shown and do not count |
 | Bug | failed before the fix for the reported reason (step and input it created)? passed after? Which inputs from the report were not tried. The times: verdict, cause named, first code change. A code change before the verdict is said in plain words |
 | PR impact | impacted count, passed / failed / blocked; "nothing to run"; "excluded" when off. A capped or cut-short result is "partial (<n> of <m> analysed or run)", never "0 impacted" or "safe" |
-| Release check | passed / failed / blocked, or "not run yet" before the merge |
+| Release check | passed / failed / blocked, or "not run yet" before the merge, with served release SHA and result IDs |
 | Rounds | fix rounds used; test data repairs (from `test-repairs.md`), each with its evidence |
 | Time | start to end of the item |
 | Credits | estimate from the ledger; real figure from this run's own `usage` rows if the owner could read it (never the org-wide `summary`) |
@@ -137,3 +139,9 @@ Always add this section. Name what was not checked, for example:
   `not applicable` (not required), never `passed`.
 - Never merge, tag, deploy or release. Those are a person's steps, whatever the recommendation says.
 - Never write GO when a required test is unknown, missing or blocked.
+- Before replay, write a separate release contract and afterwards a release receipt, as described in
+  `cqa-factory` `references/verification-evidence.md`. Leave candidate files intact.
+- For each required criterion, link the case reference and expected/observed result on the served build.
+  An unexecuted criterion, missing receipt or stale result leaves release evidence incomplete.
+  Where the repository requires build, security or other CI checks, list their revision-bound results
+  separately. Keep reviewer authorization separate from any automated evidence verdict.

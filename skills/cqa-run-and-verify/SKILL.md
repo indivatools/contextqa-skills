@@ -14,14 +14,12 @@ Plain-step cases you wrote yourself on the fast path: `cqa-factory` `references/
 
 - **Is the build live?** Open the environment URL once. No answer → fix the tunnel or preview first.
   Every test would fail for a reason that has nothing to do with the change.
-- **Is it the right build?** Before the first run of every round, confirm the URL serves this item's
-  build: with `tunnel`, the commit you built from (written to the run folder at build time) is still
-  `git rev-parse HEAD`; with `preview`, the commit the preview reports (its deployment status, or a
-  version page or header the app offers) is the branch's head. With `environment.auth_profile_id` set,
-  the profile's app URL (`manage_auth_profiles` `action="list"`) has the environment URL's host. A
-  mismatch, or a commit you cannot read, stops this item's runs with a clear message naming both
-  commits or hosts. Its tests are `blocked`; never run them on an unconfirmed build: a wrong build
-  looks like a regression (`cqa-factory` `references/testing-modes.md`, "The build under test").
+- **Is it the approved build?** Before every round, check the binding from `cqa-build`: `build.txt`
+  plus confirmation that the tunnel still serves that build, or the deployed SHA for a preview.
+  Confirm the workspace, fixture/role, auth profile target and the approved case reference. Use the
+  case version when available, otherwise `get_test_case.updated_date` or a reviewable case snapshot.
+  If the binding cannot be established or differs, mark it `blocked`. Recheck mutable targets after
+  execution and discard the verdict if the deployment changed.
 - **Do the services it calls accept it?** The item changes server code or a flow that calls another service → check each of them
   first, and note the time the round starts (`cqa-factory` `references/behind-the-page.md`, sections 1 and 2).
 - **AI steps re-check the app** (`limits.ai_steps_recheck` true). Some generated steps are AI steps.
@@ -61,12 +59,16 @@ the item's own build.
 
 ## 2. Run
 
+- Before executing, write the contract for this target using the approved mapping and case references.
+  Follow `cqa-factory` `references/verification-evidence.md`. Record baseline attempts separately.
 - A plan: `execute_test_plan` with `test_plan_id` and `environment_id`.
   Wait with `get_test_plan_execution_status`, or `poll_events` for `test_plan_run.finished`.
 - One case: `execute_test_case` with `test_case_id` and `environment_id`.
   Wait with `get_execution_status`, or `poll_events` for `test_case_run.finished`.
 - Poll every `limits.poll_seconds`. Print a line only when something changes. Give up after
-  `limits.run_timeout_minutes` and report what you saw.
+  `limits.run_timeout_minutes` and report what you saw. Keep any known execution ID. A timed-out
+  start must be reconciled before another execution can be requested. See `cqa-factory`
+  `references/verification-evidence.md` for infrastructure retries and the evidence files.
 - Blocking waits (`wait=true`) take `timeout` 90 or less. Longer ones dropped the MCP connection after
   166 to 210 s in our runs; the run itself goes on. Call again, or use `poll_events`.
 - A plan with `parallel_nodes` above 1 runs that many cases at once. Never run two plans or cases that
@@ -92,7 +94,7 @@ Decide, from the evidence only:
 | Blank page, cannot reach the site, sign-in failed for every case | **Environment.** Fix the tunnel, preview or test user. Not a fix round |
 | The test user's data was changed by another item's run (for example a bug verify saved a value this branch still rejects) | **Test data.** Not this change's fault and not a fix round. Say which run changed what; it is re-checked on the merged build |
 | A service the build calls refused or failed a call (AI, storage, mail, a queue, another backend). The server log or a failed request says so; the page may only show an old or empty value | **A service the build calls.** Not the page and not the test. This build sends the wrong thing or has the wrong setting → **App wrong**, fix it. The service is down, or its own settings refuse this environment → `blocked`, with the service's words and who can change it. Not a fix round |
-| A ContextQA error (503, timeout, failed to start, a run that crashed with no result) | **ContextQA side.** Retry once. The same again → go on with the other tests, and try it one last time alone when nothing else runs, inside the credit ceiling. Not a fix round |
+| A ContextQA error (503, timeout, failed to start, or crashed run) | **ContextQA side.** Reconcile first. If no execution started or the first ended in an infrastructure failure, retry once alone inside the approved credit ceiling. Keep both attempts. If still active or unknown, do not start another. Not a fix round |
 
 Never change what a ContextQA test checks to make it pass. Never mark a failing test as passing.
 
@@ -141,11 +143,13 @@ says is the bug.
 
 ## 5. Report
 
-Per acceptance criterion: `passed`, `failed` (with the failed step and evidence link) or `blocked`
-(with the reason),
-each with the result id it comes from. Include rounds used, minutes taken, credits used, and every
-data repair (section 3b). Passed with 0 cases run is `blocked`, not `passed`.
-In full mode, also report each phase's cases (section 6) the same way, per browser and per screen size.
+Report each criterion and case as `passed`, `failed`, `blocked`, `excluded` or `not applicable`.
+A required case without evidence is `blocked`. Record the approved spec and case references, served
+revision, environment, fixture/role and per-case result IDs with expected and observed behavior.
+Record rounds, time, credits and repairs; preserve earlier attempts. Write the contract before each
+verification target and its receipt from the actual results afterwards, as described in
+`cqa-factory` `references/verification-evidence.md`. An aggregate or impact suggestion does not
+replace a required case result.
 
 ## 6. Full testing mode: the extra phases
 

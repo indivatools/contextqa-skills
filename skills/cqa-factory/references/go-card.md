@@ -41,7 +41,7 @@ Data                <what the tests change, and that it is put back> | nothing i
 I can't check       <what, and why> | nothing
 Risk                <the one thing most likely to go wrong, and who would notice>
 Cost                about <n> credits (your limit: <n> per item) · about <minutes, only from this repo's earlier items>
-At the end          one page with the result and the run videos, saved in this repo's run folder (never committed)
+At the end          one page with results and run links in this repo's run folder (never committed)
 I need to set up    <each change to a ContextQA environment or setting, secrets masked>     (only when there is one)
 Questions           <only one whose answer changes the result>                              (only when there is one)
 
@@ -74,7 +74,8 @@ Say **go**, or tell me what to change.
 "Go" is a yes to **what the card shows**: the checks, the tests, the address, the data, the cost and the lines under "I need to set
 up". It is not a yes to a push the card doesn't name, a PR or a ticket update: those keep their own approval. Something on the card turns out different (another
 address, more credits, a check that cannot be done, a bigger change) → stop and show only what changed.
-An answer that changes a line → change it, show that line, go on. Don't show the whole card again.
+An explicit user instruction can approve the changed line it describes. If a broader target, authority,
+write, data use or cost is still unclear, show only the changed scope and wait for approval before that action.
 
 A risky item (`cqa-factory`, section 5) gets a card too, with the reason a person must decide. It does not wait for a "go"; it stops.
 

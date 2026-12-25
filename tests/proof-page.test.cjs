@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
+const { spawnSync } = require('node:child_process');
 const path = require('path');
 const { verdict, pageHtml, saveVideos } = require('../skills/cqa-factory/scripts/proof-page.cjs');
 
@@ -83,4 +84,18 @@ test('a saved video replaces its signed link, a refused link is removed, and one
   assert.strictEqual(r[2].recording, undefined);
   assert.strictEqual(r[4].recording, 'https://files.example.com/offline.webm', 'no answer: the next try still has the link');
   assert.deepStrictEqual(fs.readdirSync(folder), ['media']);
+});
+
+test('CLI defaults to links and preserves the original receipt', (t) => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-links-'));
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const receipt = path.join(folder, 'proof.json');
+  const data = '{ "items": [], "runs": { "1": { "recording": "https://example.invalid/demo.webm" } } }';
+  fs.writeFileSync(receipt, data);
+  const script = path.join(__dirname, '../skills/cqa-factory/scripts/proof-page.cjs');
+  const result = spawnSync(process.execPath, [script, receipt], { timeout: 5000 });
+  assert.strictEqual(result.status, 0);
+  assert.strictEqual(fs.readFileSync(receipt, 'utf8'), data);
+  assert.ok(fs.existsSync(path.join(folder, 'proof.html')));
+  assert.ok(!fs.existsSync(path.join(folder, 'media')));
 });

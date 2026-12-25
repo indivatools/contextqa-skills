@@ -130,10 +130,9 @@ merges." The factory never merges, whatever the line says.
 
 A result counts only if it came from the build the item is about. A run on the wrong build looks like
 a regression, or hides one. Before the first run of each round (`cqa-run-and-verify`, section 1):
-- the environment URL serves the item's build: with `tunnel`, the build was made in this session from
-  the branch's current commit (write the commit to the run folder at build time and compare it with
-  `git rev-parse HEAD` before each round); with `preview`, the commit the preview reports (its
-  deployment status, or a version page or header the app offers) is the branch's head commit;
+- the environment URL serves the intended build: with `tunnel`, the commit recorded in `build.txt`
+  matches the expected revision and the tunnel still serves that process or artifact; with `preview`,
+  the deployment status or approved version endpoint must report the expected commit;
 - with `environment.auth_profile_id` set, the auth profile's app URL has the same host as the
   environment URL (`manage_auth_profiles` `action="list"`).
 

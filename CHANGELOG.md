@@ -13,8 +13,10 @@ them.
 - **Look first, then one "go".** Before anything is built, run or paid for, the agent looks at the code, the existing tests, the running app and the
   address, and shows one card: what it understood, each check as "do this, see this", where, on which build, with which data, the risk and the cost.
   One "go" covers what the card shows. A backlog gets one card too, so you can say "go" and leave.
-- **A proof page.** Every run ends with one page: the bug on video, the fix on video, each check with its run, and what nobody checked. A script
-  decides "Done" from the run results; a failed step, a run of another build, or a bug that was never seen makes it "Not proven".
+- **A proof page.** Every run ends with one page linking the before and after results, the checks that ran and the gaps. Recording export
+  is opt-in. A script decides "Done" from the run results; a failed step, a run of another build, or a bug that was never seen makes it "Not proven".
+- **Secure Factory quickstart.** A read-only setup doctor and an offline example show how evidence from a stale build puts verification on hold.
+  Factory stages write a reviewed contract before execution and a receipt from actual results afterwards, with separate candidate and release evidence.
 - **Tests that guard the next change.** Tests of finished items are remembered with the files they protect. The next item runs the ones it could
   break, and reports it when something that worked stopped working.
 
@@ -22,6 +24,11 @@ them.
 - Enabling a repository for PR impact costs 1,000 credits, not 70.
 - A change with no screen no longer goes to test generation, which refuses it and still charges 20 credits.
 - API checks no longer depend on the Swagger import.
+- A confirmed infrastructure crash can be rerun once alone after it ends. Both attempts are retained, and an active or uncertain start blocks a retry.
+- Case identity can use the provider version, `updated_date` or a reviewed snapshot. Local tunnels use the Git commit in `build.txt` and
+  confirmation that the tunnel still serves that build. Unverified bug baselines cannot prove a fix, and required gaps are reported as blocked.
+- The confirmed-error generation fallback accepts text from any tracker and uses a standalone `---` line between criteria.
+- Install setup keeps manual sign-in and asks before out-of-scope changes. Unattended runs keep `git push`, `git reset` and `git clean` denied.
 
 ### Changed
 - The second-agent review comes before the test runs, and a pass only counts for the build it ran on.
