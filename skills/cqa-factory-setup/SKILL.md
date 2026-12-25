@@ -276,12 +276,15 @@ Tell the user only the lines for the agent they are in.
 - **Claude Code.** Long ContextQA answers can be cut off. Suggest `MAX_MCP_OUTPUT_TOKENS=100000` in
   the project's `.claude/settings.local.json` `env`. Settings under `.claude/` change only here, with
   the user; an unattended run is refused writes there. Approve narrowly scoped commands and tools
-  for the agreed workflow. Use branch and environment permissions to enforce the scope.
+  for the agreed workflow. Keep `git push`, `git reset` and `git clean` denied in unattended runs.
+  Use branch and environment permissions to enforce the scope. An unattended item that requires a
+  push must stop at that point for an interactive handoff.
 - **Permission preflight** (before any unattended run). Read the permission rules
   (`~/.claude/settings.json`, `.claude/settings.json`, `.claude/settings.local.json`; Codex:
   `~/.codex/config.toml` and the `--sandbox` and `--ask-for-approval` the user will pass). List what
   the run needs: writes under `.contextqa/` and the repo, the repo's own test, lint and build commands,
-  `git`, `gh` if `git.open_pr`, and the ContextQA tools. Check each against an allow rule in the form
+  scoped Git operations and ContextQA tools. Check that the unattended path does not require
+  `git push`, `git reset` or `git clean`. Check each against an allow rule in the form
   the run will use it: a rule matches the start of the command, so `PATH=/x:$PATH npm test` does not
   match `Bash(npm test:*)`. Put such variables in the settings' `env` instead of the command. Print
   each missing rule as the exact line to add. Add a rule only when the user says so.

@@ -110,10 +110,13 @@ A ticket in a connected tracker, where ContextQA's own reproduction must be writ
 
 ## 7. Run and wait
 
-- Before each baseline, candidate or guard run, match the served SHA with the expected revision
-  using trusted deployment or artifact metadata. Confirm the approved workspace, fixture, role
-  and case version. A responding URL by itself is insufficient. Hold required checks when the
-  binding is missing or stale. Recheck the revision after runs on mutable previews.
+- Before each baseline, candidate or guard run, match the build to the expected SHA. A `tunnel`
+  needs the commit in `build.txt` and confirmation the tunnel still serves that process or artifact.
+  A `preview` needs deployed revision evidence. Confirm the approved workspace, fixture and role,
+  and compare the case version, `updated_date` or reviewed snapshot. Hold required checks when the
+  binding is missing or stale. Recheck mutable targets after execution.
+- Before candidate execution, write the approved contract from the selected checks as described in
+  [Verification evidence](verification-evidence.md#write-the-contract-and-receipt).
 
 - Start every case that can run now, in one message, without waiting. Do other work. Then one
   `get_execution_status` with `wait=true`, `timeout=90` for each, in one message.
@@ -127,7 +130,7 @@ A ticket in a connected tracker, where ContextQA's own reproduction must be writ
 | A locator or text in **your step** does not match what the app rightly shows | Correct that step, and write old value → new value and why in the receipt. Never change what is checked to fit the app |
 | Data left from an earlier run | Put the data back or make the case create its own |
 | A service the build calls refused or failed (the server log or a failed request says so) | Not the page's fault and not the test's. This build sends or is set up wrong → fix it, one fix round. The service itself or its settings → `blocked`, tell the user with its own words |
-| The browser or ContextQA stopped (no result, crashed, 503) | Reconcile any existing execution first. Retry once only after confirming no execution started and the credit ceiling allows it. Unknown start or missing evidence → blocked; preserve the original receipt |
+| The browser or ContextQA stopped (no result, crashed, 503) | Reconcile first. Retry once alone within scope and budget if no execution started or the first ended in an infrastructure failure. Keep both attempts. An active or unknown execution blocks a retry. See [Infrastructure retries](verification-evidence.md#infrastructure-retries) |
 
 - Server code changed, or a service is called → read the server log for the time of the run, **after a pass too**
   ([behind-the-page.md](behind-the-page.md), section 2). An error in the changed flow means the pass is not proven.
@@ -147,6 +150,8 @@ The full unit suite once, after the last fix. Commit the fixes before the final 
 
 ## 9. The receipt
 
+Write the candidate contract before execution and the receipt from actual run results as described in
+[Verification evidence](verification-evidence.md). Use those same results in the proof page and scorecard.
 Ten lines the user can check, in the run folder as `scorecard.md`. Then the proof page ([proof-page.md](proof-page.md)), and in the
 chat only the first line, the link to the page and what is not checked.
 

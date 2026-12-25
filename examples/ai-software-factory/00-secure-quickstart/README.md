@@ -41,6 +41,7 @@ Then explicitly start `cqa-factory` with the approved ticket. Keep the candidate
 
 ## Applying the evidence contract
 
-Prepare the contract from the reviewer-approved specification and existing case versions. Record the served revision using your deployment system or a trusted build identity endpoint. Use the actual test and build outputs to prepare the receipt. Store references rather than embedding credentials, customer data, logs or traces in public output. A receipt authored entirely by the implementation agent is still a claim until independently corroborated.
+Prepare the contract from the reviewer-approved specification and existing case versions. Record the served revision using your deployment system or a trusted build identity endpoint. Use the actual test and build outputs to prepare the receipt. The Factory skills write both files
+per verification target as described in [Verification evidence](../../../skills/cqa-factory/references/verification-evidence.md). Store references rather than embedding credentials, customer data, logs or traces in public output. A receipt authored entirely by the implementation agent is still a claim until independently corroborated.
 
 This example borrows the install, diagnose, choose a workflow and verify sequence from [AWS AI-DLC](https://github.com/awslabs/aidlc-workflows). Run ContextQA alongside the repository’s normal verification jobs. Working with any specific AI-DLC release or extension requires its own integration test.

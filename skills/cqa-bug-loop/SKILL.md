@@ -26,6 +26,11 @@ From the report, first write down:
 - **What the reporter expects.** This is the pass rule. It comes from the report, never from the fix you have in
   mind.
 
+Record the expected baseline SHA and how its served build is confirmed before treating a reproduction as
+proof. Apply the same rule when reusing a previous result. An observation from an unbound build can help
+triage, but record the baseline as `blocked` and do not proceed as though the bug was proved on the
+intended build. The user can explicitly choose to proceed without a proven reproduction as above.
+
 The bug is behind the page (server code, late work, another service) → `cqa-factory` `references/behind-the-page.md` first: a service that
 refuses this environment looks like the bug, or hides it.
 
@@ -60,7 +65,7 @@ Pick the path by where the bug lives.
 
 Read the verdict. A "reproduced" label is not proof on its own. Before you go on, read the failed
 step (`get_test_step_results` or `investigate_failure` with the result id) and write down:
-- the expected baseline revision, the served revision when it can be verified, and the relevant fixture;
+- the expected baseline revision, the confirmed served revision and the relevant fixture;
 - the step that failed and its own words, and the reported symptom it matches;
 - the input the reproduction actually created, as the app shows it (the stored text, the screenshot),
   next to what the step typed. An app can rewrite input (a rich-text editor turns `**x**` into bold
@@ -88,9 +93,11 @@ feature is not a fix; only the user can choose that. Never change the data the e
 
 ## 3. Verify on the fixed build
 
-- Before starting, verify the preview serves this branch's SHA and confirm the approved fixture and
-  regression case version. If the baseline provenance or the candidate binding is missing, surface the
-  gap and hold a verified-fix verdict.
+- Before starting, confirm the candidate binding using `cqa-build` and the approved fixture and case
+  reference (version, `updated_date` or reviewed snapshot). A missing confirmed baseline or candidate
+  binding means no verified-fix verdict. If the user explicitly skipped reproduction, describe a
+  passing candidate as a regression check only. Save candidate evidence via `cqa-factory`
+  `references/verification-evidence.md`.
 - The verify needs this branch's build at the environment URL. With one tunnel, it waits until the
   other item's run ends; build in a `git worktree` meanwhile (`cqa-factory`, section 2).
 - `verify_bug_fix` with the regression `test_case_id` (check the credit ceiling first).

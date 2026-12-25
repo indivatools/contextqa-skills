@@ -28,13 +28,24 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("phase_mismatch", check_evidence(self.contract, self.receipt)["issues"])
 
     def test_incomplete_attempts_hold(self):
-        for state in ("failed", "blocked", "skipped", "not_run"):
+        for state in ("failed", "blocked", "excluded", "not applicable"):
             with self.subTest(state=state):
                 receipt = copy.deepcopy(self.receipt)
                 receipt["checks"][0]["outcome"] = state
                 self.assertEqual(check_evidence(self.contract, receipt)["status"], "hold")
         self.receipt["checks"] = []
         self.assertEqual(check_evidence(self.contract, self.receipt)["status"], "hold")
+
+    def test_updated_date_and_reviewed_snapshot_references(self):
+        for reference in ("2026-12-25T02:00:00Z", "case-snapshots/task-persistence-approved.json"):
+            with self.subTest(reference=reference):
+                self.contract["required"][0]["case_version"] = reference
+                self.receipt["checks"][0]["case_version"] = reference
+                self.assertEqual(check_evidence(self.contract, self.receipt)["status"],
+                                 "evidence_complete")
+                self.receipt["checks"][0]["case_version"] = reference + "-changed"
+                self.assertIn("case_version_mismatch",
+                              check_evidence(self.contract, self.receipt)["issues"])
 
     def test_duplicate_and_missing_required_case_hold(self):
         case = self.receipt["checks"][0]

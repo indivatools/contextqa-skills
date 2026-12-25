@@ -77,11 +77,12 @@ ContextQA tests what the environment URL serves. Check `environment.app_url_from
 Write the commit you built from (`git rev-parse HEAD`) to the run folder (`build.txt`, one line per
 item: item, branch, commit, time). `cqa-run-and-verify` checks it before every round.
 
-Capture the expected Git SHA and confirm what the preview actually serves using trusted deployment
-metadata, an artifact-to-commit mapping, or an approved version endpoint. A responding URL or branch
-name alone does not prove the revision. Carry that proof to verification with the environment and
-fixture. If the served revision is missing, stale, or permits a concurrent overwrite during the run,
-hold candidate verification until the binding is reliable.
+For a `tunnel`, the commit in `build.txt` plus confirming the tunnel still points to the process or
+artifact built from that commit is sufficient; local builds do not need deployment metadata. Keep the
+process and artifact stable for the run. For a `preview`, confirm the served SHA using trusted
+deployment metadata, an artifact-to-commit mapping, or an approved version endpoint. A responding URL
+or branch name alone does not prove the revision. Pass the binding, environment and fixture to
+verification. Hold candidate verification if you cannot establish the binding.
 
 Never switch branches or rebuild while a ContextQA run is in progress. It would test a different build.
 

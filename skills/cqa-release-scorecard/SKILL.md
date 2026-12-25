@@ -139,7 +139,9 @@ Always add this section. Name what was not checked, for example:
   `not applicable` (not required), never `passed`.
 - Never merge, tag, deploy or release. Those are a person's steps, whatever the recommendation says.
 - Never write GO when a required test is unknown, missing or blocked.
-- For each required criterion, link the case version and expected/observed result on the served build.
+- Before replay, write a separate release contract and afterwards a release receipt, as described in
+  `cqa-factory` `references/verification-evidence.md`. Leave candidate files intact.
+- For each required criterion, link the case reference and expected/observed result on the served build.
   An unexecuted criterion, missing receipt or stale result leaves release evidence incomplete.
   Where the repository requires build, security or other CI checks, list their revision-bound results
   separately. Keep reviewer authorization separate from any automated evidence verdict.

@@ -138,9 +138,10 @@ past the ceiling: the phases that do not fit are `blocked` (credit ceiling).
   failed on its data may be repaired once (`cqa-run-and-verify`, section 3b). Any other wrong test: say why and
   mark `needs human`.
 - A ContextQA error that is not about the app (timeouts, 503, "no healthy upstream", a run that
-  failed to start) is not a product failure. Recover via a status read. Retry a mutation once only if the
-  previous call is verified to have had no effect and the budget allows it. A timeout with an unknown
-  result holds the item for reconciliation. Keep the original ledger entry.
+  failed to start) is not a product failure. For test executions, use
+  [the infrastructure retry rule](references/verification-evidence.md#infrastructure-retries).
+  Other mutations may be retried once only after confirming no effect and checking the budget.
+  Keep the original ledger entry.
 - Risky items stop before any build: changes to sign-in, to who may see or change existing data,
   money moving without the user confirming, deleting data the user did not ask to delete, or
   handling secrets. Mark them `needs human` with the reason.

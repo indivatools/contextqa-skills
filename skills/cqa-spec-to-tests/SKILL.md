@@ -92,10 +92,11 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
 4. Wait. Poll `manage_requirements` `action="test_cases"` with the requirement id every
    `limits.poll_seconds`, or watch `poll_events` for `generation_job.finished`.
    Print a line only when something changes.
-5. For a confirmed recoverable generation error on a Linear ticket, reconcile the original request and
-   check scope and credits. Then fall back once to `generate_tests_from_linear_ticket` with `ticket_id`,
-   `title`, `app_url` and `description` = the criteria, one per block separated by `---`. Do not fall
-   back after a refusal, permissions error or uncertain start.
+5. For a confirmed recoverable generation error, reconcile the original request and check scope and
+   credits. The fallback `generate_tests_from_linear_ticket` reads the supplied ticket text and works
+   for other trackers too. Pass the source `ticket_id`, `title`, `app_url` and `description` with one
+   approved criterion per block. Put each `---` separator on a line of its own so the tool can split
+   the blocks. Try once. Do not fall back after a refusal, permissions error or uncertain start.
 
 ## 4. Keep the right tests
 
@@ -163,8 +164,8 @@ the tests with this file (`cqa-release-scorecard`, section 2). Never edit the fi
 ## Output
 
 A table: spec version → criterion → case ID and version → phase (`acceptance`, `wrong_input`,
-`api`) → status (`kept`, `gap`). Use the system case version or a reviewable case snapshot. Write
-the mapping into `specs/<ID>.md` and keep it available to verification and the scorecard.
+`api`) → selection (`kept`, `gap`). Use the system case version, `updated_date` from `get_test_case`
+or a reviewable snapshot. Write the mapping into `specs/<ID>.md` for the evidence contract and scorecard.
 
 ## Rules
 

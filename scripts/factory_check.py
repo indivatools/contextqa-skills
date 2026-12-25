@@ -17,7 +17,7 @@ SKILLS = (
 CONFIG_OBJECTS = ("steps", "approvals", "credits", "environment")
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 PHASES = {"candidate", "release"}
-OUTCOMES = {"passed", "failed", "blocked", "skipped", "not_run"}
+OUTCOMES = {"passed", "failed", "blocked", "excluded", "not applicable"}
 
 
 def read_object(path):
@@ -138,7 +138,7 @@ def check_evidence(contract, evidence):
             if not isinstance(outcome, str) or outcome not in OUTCOMES:
                 issues.append("unknown_result_state")
             elif outcome != "passed":
-                issues.append(f"result_{outcome}")
+                issues.append("result_" + outcome.replace(" ", "_"))
             elif not all(is_text(check.get(field)) for field in ("result_id", "expected", "observed")):
                 issues.append("incomplete_execution_evidence")
             if not is_text(check.get("case_version")):
