@@ -1,6 +1,6 @@
 {
   "name": "contextqa",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "description": "Author, run and debug ContextQA test cases from your agent, and run the AI Software Factory, with the hosted ContextQA MCP server.",
   "author": {
     "name": "ContextQA",

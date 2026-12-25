@@ -1,6 +1,6 @@
 interface:
   display_name: "Release check and scorecard"
-  short_description: "Final regression and per-item scorecard"
+  short_description: "Final regression, GO / NO-GO and per-item scorecard"
   default_prompt: "Write the factory scorecard."
 policy:
   allow_implicit_invocation: true

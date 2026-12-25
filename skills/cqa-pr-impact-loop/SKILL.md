@@ -1,6 +1,6 @@
 ---
 name: cqa-pr-impact-loop
-description: For a pull request, have ContextQA find the existing tests the change could break, run them on the PR's own build, bring pass or fail per test and the failure evidence back here, and fix real failures in a capped loop. Treats "0 impacted" as "nothing to run", never as "safe". Use as the PR impact stage of cqa-factory, or when the user says "run impact on PR #45", "what does my PR break", or "test this PR with ContextQA".
+description: For a pull request, have ContextQA find the existing tests the change could break, run them on the PR's own build, bring pass or fail per test and the failure evidence back here, and fix real failures in a capped loop. Treats "0 impacted" as "nothing to run", never as "safe". Use as the PR impact stage of cqa-factory, or when the user says "run impact on PR 45", "what does my PR break", or "test this PR with ContextQA".
 ---
 
 # PR impact loop
@@ -52,6 +52,10 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 - `preflight: null` means not checked. It is not clean.
 - Preflight findings such as a fixed URL in a step mean a green run proves nothing for that test. List them.
 - 0 impacted tests means nothing to run. Say "nothing to run", never "safe".
+- A capped or cut-short result (the analysis or the run covered only part of the change, a limit or
+  page cap was hit, or the run stopped early) is **partial**. Say "partial: <n> of <m>" and what was
+  left out. Never read it as "0 impacted" or as the full answer; the scorecard marks the impacted
+  tests it did not run as `blocked`.
 - Suggested new or updated tests are review items. Approving them changes the team's suite: that is a
   person's call. List them; don't approve them.
 
@@ -68,6 +72,11 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
   `FAILED_TO_START` (an infrastructure problem: report it, it is not a red build).
 - Results: `passed`, `failed`, and `caseResults[]` with `name`, `result`, `testCaseId`, `testCaseResultId`.
   `COMPLETED` with 0 passed and 0 failed means nothing ran.
+
+The impacted list is a prediction. The item's own tests, and the regression test of a bug this PR fixes, always
+count, also when the analysis leaves them out. They have not run on this commit → run them too
+(`cqa-run-and-verify`). Before you pass on a suggested new test, search the existing ones
+(`get_test_cases`): it may already be there.
 
 ## 5. Failures
 

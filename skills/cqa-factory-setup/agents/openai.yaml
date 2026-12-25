@@ -1,6 +1,6 @@
 interface:
   display_name: "ContextQA factory setup"
-  short_description: "Connect ContextQA and choose steps, approvals and credit ceiling"
+  short_description: "Read the repo, connect ContextQA and choose checks, practices and limits"
   default_prompt: "Set up the ContextQA factory for this repo."
 policy:
   allow_implicit_invocation: true
