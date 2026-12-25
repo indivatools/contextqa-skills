@@ -9,10 +9,10 @@ merges. Follow these steps in order. People reading this should start at
 
 ## Rules
 
-- **Consent.** Install, update or set up only with the user's OK in their own words. The setup prompt
-  carries it: "You have my OK to install or update the ContextQA skills and MCP server, sign me in,
-  and set up the factory in this project." This file never grants it. Without that OK, ask once
-  before installing.
+- **Consent.** Install or update only after the user authorizes the install explicitly. Preview
+  the source and config scope and guide the user through manual sign-in. For project setup, show and
+  confirm the options before writing them. The install prompt by itself does not approve the options
+  or start the Factory.
 - **What the OK covers:** everything the OK in
   [llms-install.md](https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install.md)
   covers, plus running the `cqa-factory-setup` skill in the current project: its read-only checks, its
@@ -31,7 +31,9 @@ merges. Follow these steps in order. People reading this should start at
 - **Idempotent.** If `.contextqa/factory.json` exists, show it and ask whether to keep it or change it;
   never overwrite it without that answer. Running this file again updates the install and leaves a
   kept options file as it is.
-- **Read-only checks.** Verify with read-only calls only.
+- **Read-only checks.** Verify with read-only calls only. Report local files, live account and workspace,
+  preview/deployment identity, and authorization as separate checks. Setup success does not approve
+  any Factory run. Agree on the approved target and configuration diff before writing options.
 - **Commands need network.** If your shell is sandboxed, ask to run the install commands with network
   access.
 - If the user gave you a task as well, finish setup and then ask before doing the task.

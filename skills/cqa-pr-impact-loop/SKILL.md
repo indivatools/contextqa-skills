@@ -13,7 +13,7 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 
 ## 1. Which PR and which repo
 
-- PR number from the user, or from `gh pr view --json number,url,headRefName,baseRefName`.
+- PR number from the user, or from `gh pr view --json number,url,headRefName,headRefOid,baseRefName`.
 - Repo from `git remote get-url origin` → `owner/name`.
 - `manage_pr_impact` `action="list_repos"` → the entry with that name → `repo_id`.
   Not listed, or not enabled → use the ad-hoc fallback (section 2b). Never enable a repository
@@ -25,7 +25,9 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 1. Opening or pushing to the PR already starts an analysis through the webhook (row appears ~5-10 s later).
    `action="find_by_pr"` with `repo_id` and `pr_number`; on "No analysis" wait 15 s and retry, up to 2 min.
 2. Still none after 2 min → `action="trigger"` once (202, often no id), then `find_by_pr` again → `analysis_id`.
-   Never trigger first: a trigger on top of the webhook's analysis is a second charge.
+   Never trigger first: a trigger on top of the webhook's analysis is a second charge. Check the
+   approved scope and credit ceiling before a manual trigger. If a start is ambiguous, reconcile
+   the stored analysis for this PR and head rather than starting another.
 3. Poll `action="get_analysis"` every `limits.poll_seconds` until `lifecycle` is `COMPLETED`, `FAILED`,
    `TIMED_OUT` or `SKIPPED`. Stop on `lifecycle`, not `status`: a skipped analysis still says
    `status: COMPLETED`.
@@ -36,8 +38,8 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 1. `analyze_impact` with the PR's title, a one-line description, and the diff (`git diff <base>...<branch>`).
    It answers in 16 s to 2 minutes, 0 credits. If it answers with a `job_id` instead, wait with `get_job`
    (where the server has it) or `poll_events` (`mcp_job.finished`).
-2. It stores no analysis and has no `run` action. Run the impacted cases yourself with
-   `execute_test_case` on this PR's build (1 credit each).
+2. It stores no analysis and has no `run` action. Before using `execute_test_case` per case
+   (1 credit each), verify the served revision in section 4 and check scope and credit limits.
 3. Before each run, check the case can run in the chosen environment: every `*|name|` in its steps
    and prerequisites is a parameter of that environment (`list_environment_variables`). A missing one
    fails in about 3 s and is still billed. List those cases as "cannot run here", don't run them.
@@ -56,8 +58,10 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 ## 4. Run on the PR's own code
 
 - The run tests what the chosen environment's URL serves. Use the environment that serves this PR's
-  branch (a preview, or this machine's build through the tunnel). With `fixed`, say the run checks
-  the shared site, not the PR.
+  branch (a preview, or this machine's build through the tunnel). Match the deployed SHA with the
+  PR's current head before starting or accepting a prior run. Reuse prior analysis only if it belongs
+  to that head. When using a mutable shared target, recheck after execution. A missing or stale
+  binding holds PR verification, including when a fixed site serves a different revision.
 - Count the impacted cases and check the credit ceiling (the analysis itself was 10).
 - `action="run"` with `analysis_id` and `environment_id`. Then poll `get_analysis` until the run block
   (`prImpact.postMergeRun`; the key has this name even before merge) is `COMPLETED`, or
@@ -79,8 +83,9 @@ At most `limits.fix_rounds`. Still red → `needs human` with the evidence.
 
 ## 6. Done
 
-All impacted tests passed on this PR's code → tell the user the PR is ready for a person to review
-and merge. Never merge it.
+Summarize impacted cases that actually ran on this PR’s verified revision. Report required direct
+acceptance checks separately. Impact analysis, zero cases, and an incomplete or stale result do not
+clear the merge criteria. A person reviews the evidence and merges under existing repository policy.
 
 ## Notes
 

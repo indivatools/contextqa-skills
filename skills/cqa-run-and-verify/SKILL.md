@@ -12,6 +12,10 @@ environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit cei
 
 - **Is the build live?** Open the environment URL once. No answer → fix the tunnel or preview first.
   Every test would fail for a reason that has nothing to do with the change.
+- **Is it the approved build?** Before spending credits, compare the intended candidate or release
+  SHA to the deployment record from `cqa-build`. Confirm the approved workspace, fixture/role and
+  required case versions. If any required binding is unavailable or differs, record `blocked`.
+  Recheck revision after runs that use a mutable URL. A changed deployment invalidates the verdict.
 - **AI steps re-check the app** (`limits.ai_steps_recheck` true). Some generated steps are AI steps.
   By default an AI step records what it did on the first run and replays that later. In a factory the
   app changes between rounds, so make each of the **item's own** AI steps check again on every run:
@@ -33,7 +37,8 @@ environment URL serves (`cqa-build`, section 4). Options: `limits.*`, credit cei
 - One case: `execute_test_case` with `test_case_id` and `environment_id`.
   Wait with `get_execution_status`, or `poll_events` for `test_case_run.finished`.
 - Poll every `limits.poll_seconds`. Print a line only when something changes. Give up after
-  `limits.run_timeout_minutes` and report what you saw.
+  `limits.run_timeout_minutes` and report what you saw. Keep any known execution ID. A timed-out
+  start must be reconciled before another execution can be requested.
 - Blocking waits (`wait=true`) take `timeout` 90 or less. Longer ones dropped the MCP connection after
   166 to 210 s in our runs; the run itself goes on. Call again, or use `poll_events`.
 - A plan with `parallel_nodes` above 1 runs that many cases at once. Never run two plans or cases that
@@ -55,7 +60,7 @@ Decide, from the evidence only:
 | The test expects something the spec does not say, or clicks the wrong thing | **Test wrong.** Run it once more as is (AI steps can vary). Same failure → `needs human`, with the reason |
 | Blank page, cannot reach the site, sign-in failed for every case | **Environment.** Fix the tunnel, preview or test user. Not a fix round |
 | The test user's data was changed by another item's run (for example a bug verify saved a value this branch still rejects) | **Test data.** Not this change's fault and not a fix round. Say which run changed what; it is re-checked on the merged build |
-| A ContextQA error (503, timeout, failed to start) | **ContextQA side.** Retry once. Not a fix round |
+| A ContextQA error (503, timeout, failed to start) | **ContextQA side.** Reconcile the execution first. Retry a start only when there is evidence it did not take effect. Not a fix round |
 
 Never change what a ContextQA test checks to make it pass. Never mark a failing test as passing.
 
@@ -88,6 +93,9 @@ says is the bug.
 
 ## 5. Report
 
-Per acceptance criterion: `passed`, `failed` (with the failed step and evidence link) or `not run`,
-each with the result id it comes from. Include rounds used, minutes taken, credits used, and every
-data repair (section 3b). Passed with 0 cases run is "not run", not "passed".
+Per required criterion and case, report `passed`, `failed`, `blocked`, `skipped` or `not run`.
+Record spec and case versions, served revision, environment and fixture/role. For executed cases
+include result ID, expected and actual behavior, and a sanitized evidence reference. Record rounds,
+time, credits, and repairs. If a required case did not execute with evidence on the intended build,
+the overall evidence is incomplete. An aggregate plan result or PR impact suggestion cannot replace
+a required case result. Preserve the original result alongside any replay.

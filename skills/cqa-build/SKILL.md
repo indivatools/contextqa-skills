@@ -38,6 +38,12 @@ ContextQA tests what the environment URL serves. Check `environment.app_url_from
 - `fixed`: the shared URL does not serve this branch. Say so. Skip `cqa-run-and-verify` for this item
   and rely on PR impact or the release check.
 
+Capture the expected Git SHA and confirm what the preview actually serves using trusted deployment
+metadata, an artifact-to-commit mapping, or an approved version endpoint. A responding URL or branch
+name alone does not prove the revision. Carry that proof to verification with the environment and
+fixture. If the served revision is missing, stale, or permits a concurrent overwrite during the run,
+hold candidate verification until the binding is reliable.
+
 Never switch branches or rebuild while a ContextQA run is in progress. It would test a different build.
 
 ## 5. Review

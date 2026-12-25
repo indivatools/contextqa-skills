@@ -16,7 +16,9 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
 (waiting for the merge)" and stop here.
 
 1. Which build: the base branch after the merges, or the release environment the user names.
-   With `tunnel`, check out `git.base_branch`, rebuild, and confirm the URL answers.
+   With `tunnel`, check out `git.base_branch` and rebuild in an appropriate worktree. Check the
+   served deployment revision against the intended release SHA before executing. Missing, stale or
+   changed deployment evidence holds the release verdict. Keep candidate and release results separate.
 2. Count the cases: every test of every `done` item, plus each fixed bug's regression test.
    Check the credit ceiling. Not enough left → run the bug regression tests first, then features in
    backlog order, and list what did not run.
@@ -49,7 +51,7 @@ One row per item:
 | Run on the build | passed / failed / not run, per criterion |
 | Bug | failed before the fix for the reported reason (step and input it created)? passed after? |
 | PR impact | impacted count, passed / failed, or "nothing to run" or "skipped" |
-| Release check | passed / failed / not run |
+| Release check | passed / failed / blocked / skipped / not run, with served release SHA and result IDs |
 | Rounds | fix rounds used; test data repairs (from `test-repairs.md`), each with its evidence |
 | Time | start to end of the item |
 | Credits | estimate from the ledger; real figure from this run's own `usage` rows if the owner could read it (never the org-wide `summary`) |
@@ -77,4 +79,8 @@ Always add this section. Name what was not checked, for example:
 ## Rules
 
 - Report only what the runs say. A test that did not run is "not run", never "passed".
+- For each required criterion, link the case version and expected/observed result on the served build.
+  An unexecuted criterion, missing receipt or stale result leaves release evidence incomplete.
+  Where the repository requires build, security or other CI checks, list their revision-bound results
+  separately. Keep reviewer authorization separate from any automated evidence verdict.
 - Never merge, tag, deploy or release. Those are a person's steps.
