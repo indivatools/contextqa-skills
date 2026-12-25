@@ -28,7 +28,11 @@ Set up the ContextQA AI Software Factory using https://raw.githubusercontent.com
 The agent reads [`llms-install-factory.md`](llms-install-factory.md). It first follows
 `llms-install.md` (install, sign in, verify), then runs the `cqa-factory-setup` skill in your project:
 read-only checks of your ContextQA account, workspace, environment, tracker, repository enrolment and
-credits; one question message for the steps that run, the approval points, the credit ceiling and the
+credits, and of your repository (the Node, Java or Python version it asks for, its package manager, linter,
+types, tests and Sonar); then you take the recommended settings or choose group by group: the checks that must
+pass, optional good-practice skills, the steps that run, the approval points, the credit ceiling, the
+testing mode (standard: the ticket's acceptance criteria on Chrome; full: also wrong input and edge
+cases, other browsers, phone and tablet screen sizes and API checks, for more credits) and the
 environment; then it writes `.contextqa/factory.json` and lists anything still missing with the action
 that fixes it. It also tells you which permissions an unattended run would need, and adds none without
 your OK. It does not start a factory run or spend credits: you start the factory yourself with

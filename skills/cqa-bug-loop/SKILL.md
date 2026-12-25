@@ -9,7 +9,25 @@ The reproduction is the spec. Its failed step, expected vs actual, and evidence 
 means. Options: `steps.bug_repro`, `steps.build`, `steps.verify`, `tracker.*`,
 `approvals.ticket_write`, credit ceiling.
 
+**No tracker, or no need to write on the ticket?** The fast path is quicker: one plain-step case, run on the old and
+the new build (`cqa-factory` `references/fast-path.md`, section 4). This skill is for reproductions ContextQA makes from the ticket,
+for reports you cannot turn into exact steps, and for apps whose code you cannot read.
+
 ## 1. Reproduce (before any code change)
+
+**No code change before a verdict.** Reading code is fine; editing is not. The reproduction is slow → work on
+another item, or ask the user. "The cause looks clear" is not a verdict. Only the user can skip it
+(`steps.bug_repro` `false`, or in the chat): then the scorecard says "not reproduced before the fix".
+
+From the report, first write down:
+- **Every input it names**, one line each (values, file types, roles, browsers).
+- **Where it happened**: the URL, org, workspace and record. Reproduce there. You can't → use the nearest place
+  and say so in the report; a different place can give a different answer.
+- **What the reporter expects.** This is the pass rule. It comes from the report, never from the fix you have in
+  mind.
+
+The bug is behind the page (server code, late work, another service) → `cqa-factory` `references/behind-the-page.md` first: a service that
+refuses this environment looks like the bug, or hides it.
 
 Pick the path by where the bug lives.
 
@@ -54,12 +72,17 @@ step (`get_test_step_results` or `investigate_failure` with the result id) and w
 | `NEEDS_INFO` | Ask the user for exactly what it asked. With their answer: `action="submit_info"` with `analysis_id` = the row's `uploadRequirementId`, `details`, `confirm=true` (15 credits). Never invent the details |
 | `INTERNAL_ERROR` | ContextQA's side failed. Report it. Don't retry blindly |
 
-Keep the regression test case id the reproduction saved.
+Several inputs in the report → each one is tried. One reproduction can cover them all when its steps do.
+Else one run per input, inside the credit ceiling. One that behaves differently is its own finding. List
+the inputs that were not tried.
+
+Keep the regression test case id the reproduction saved. Write the verdict and its time to the board.
 
 ## 2. Fix
 
 Follow `cqa-build`: branch, smallest change, say the cause (file and line) first, local checks,
-make the build reachable, review. Never change the data the environment tests against while you check.
+make the build reachable, review. Fix the behaviour the report describes. Hiding, removing or disabling the
+feature is not a fix; only the user can choose that. Never change the data the environment tests against while you check.
 
 ## 3. Verify on the fixed build
 
@@ -71,6 +94,8 @@ make the build reachable, review. Never change the data the environment tests ag
 - "Fixed" needs both: it failed on the original code for the reported reason (section 1), and it passes
   here. Failing the same way before and after the fix means the test never saw the bug: `needs human`,
   don't keep changing code.
+- Verify every input the reproduction covered. An input from the report that was not verified → the result is
+  "fixed for <inputs>, not checked for <inputs>", never just "fixed".
 - Before a re-run, make the test's AI steps check again (`cqa-run-and-verify` section 1).
 
 ## 4. Close the loop on the ticket (optional)
@@ -86,6 +111,7 @@ Only with a tracker, after a person has merged and the fix is deployed where the
 
 ## Report
 
-Verdicts with times: reported → reproduced → fix ready → verified, each with its result id. The
+Verdicts with times: reported → reproduced → cause named → first code change → verified, with the result
+ids. The inputs from the report: reproduced, verified, not tried. Where it was reproduced. The
 failed step before the fix and the input the reproduction created. The PR link if one exists, the
 regression test id, credits used.

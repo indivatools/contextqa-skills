@@ -1,9 +1,9 @@
 interface:
   display_name: "ContextQA factory"
-  short_description: "Spec, tests, build, run, PR impact and scorecard for a backlog"
-  default_prompt: "Run the ContextQA factory on my backlog."
+  short_description: "From one sentence to a change proven in a real browser"
+  default_prompt: "Fix this with ContextQA and show me the proof."
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true
 dependencies:
   tools:
     - type: "mcp"

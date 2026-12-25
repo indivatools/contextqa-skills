@@ -45,19 +45,19 @@ the generation tool accepts directly.
 |---|---|
 | `linear` | `generate_tests_from_linear_ticket(ticket_id, title, description, app_url, steps_to_reproduce, expected_behavior, actual_behavior)` |
 | `jira` / `github_issue` | `reproduce_from_ticket(ticket_text, url, name)` — or `bug_fix_from_ticket` for the full reproduce→fix→verify loop |
-| `swagger` | `generate_tests_from_swagger(file_path_or_url)` |
+| `swagger` | `generate_tests_from_swagger` with the spec's text or a public URL |
 | `figma` | `generate_tests_from_figma(figma_url)` |
 | `video` | `generate_tests_from_video(video_url)` |
-| `excel` | `generate_tests_from_excel(file_path, sheet_name)` |
+| `excel` | read the rows yourself → `generate_tests_from_requirements(requirements_text)`. `generate_tests_from_excel` only takes a workbook already stored in ContextQA |
 | `n8n` | `generate_contextqa_tests_from_n8n(file_path_or_url, app_url)` — read `get_contextqa_skill(name="n8n-testing")` first |
 | `code_diff` | `generate_tests_from_code_change(diff_text, app_url, name_prefix)` |
-| `requirements_text` | `generate_tests_from_requirements(requirements_text)` → answer the returned questions → `start_requirements_generation(session_id, questions_json_str)` |
+| `requirements_text` | `generate_tests_from_requirements(requirements_text)` → answer the returned questions → `start_requirements_generation` with the returned id and your answers |
 
 Run generators **sequentially** — the requirements pipeline shares session
 state.
 
-**`requirements_text` MUST go through both phases.** Phase 1 returns a
-`session_id` and questions; stopping there creates nothing.
+**`requirements_text` MUST go through both phases.** Phase 1 returns an
+id and questions; stopping there creates nothing.
 
 **Tenant feature gating.** `swagger`, `figma`, `video`, `excel`,
 `requirements_text` **and `code_diff`** all ride the `/requirements/upload`
@@ -67,9 +67,15 @@ fall back to authoring by hand (Step 4). `generate_tests_from_linear_ticket`,
 `reproduce_from_ticket` and the n8n path use different backends and are not
 affected.
 
+**Use the parameter names your tool list shows**; they differ between ContextQA versions. If a generation tool has
+`additional_context`, say there which address to open, which role to use and what to skip.
+
+**A swagger or excel import that answers with a server error** (older ContextQA versions have no route for it) → don't try again. Read the file
+yourself and write the cases: `create_test_case` with `test_type="API_TESTCASE"` for endpoints, plain steps for rows.
+
 **Public-URL constraint.** The swagger / figma / video tools fetch the URL
-server-side. A private GitHub raw URL returns 404 — host it publicly or pass a
-local path.
+server-side. A private GitHub raw URL returns 404 — host it publicly, or for
+swagger pass the spec's text. File paths on your machine are not read.
 
 ## Step 3 — Plan and confirm (gate)
 

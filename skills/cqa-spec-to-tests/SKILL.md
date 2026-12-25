@@ -5,6 +5,10 @@ description: Turn a feature request or ticket into numbered acceptance criteria,
 
 # Spec → requirements → ContextQA tests
 
+**Standard testing does not use this skill**: it writes plain steps itself (`cqa-factory`
+`references/fast-path.md`), which run 4 to 5 times faster. Use this one for full testing, when the user asks for generated
+tests, or when you cannot read the app's code.
+
 Goal: every acceptance criterion has a ContextQA test before the code is written, so "done" can be
 checked. Options come from `.contextqa/factory.json` (`steps.spec`, `steps.tests`,
 `approvals.spec`, `approvals.tests`, `limits.max_tests_per_item`, credit ceiling).
@@ -29,9 +33,20 @@ Write `specs/<ID>.md`:
   - *Brief states*: a state that lasts a moment ("Thinking...", a spinner, a toast). Name the way
     the app already offers to hold it still (a slow test endpoint, a flag); none → the criterion is a
     gap, not a test.
+  - *Late work*: a job, queue or AI call that changes the record after the save. Write the final state and the longest time it may take
+    (`cqa-factory` `references/behind-the-page.md`, section 3).
 
   Missing seed data is a question for the user, not a change you make: never add records to the
   environment yourself (`cqa-build`, section 3).
+
+**Full testing mode** (`cqa-factory`, section 0; details in its `references/testing-modes.md`):
+- `wrong_input` in force and the item has an input → add `AC-E1` ...: for each input, what the app
+  must do with an empty value, one that is too long, the wrong format, and the boundary values.
+- `api` in force and the item adds or changes an HTTP endpoint → add `AC-A1` ...: method, path,
+  input, and the expected status and response fields.
+- A phase that does not apply to the item → one line "Does not apply: <phase>, because ...".
+Expected results come from the request, the code (its existing validation) or the user, the same as
+any criterion.
 
 Use only what the request says. A missing detail becomes a question, not an invented criterion.
 Flag lines nobody can test ("fast", "works well", "user friendly") and propose a testable version.
@@ -42,6 +57,9 @@ deleting data the user did not ask to delete, secrets) → mark it `needs human`
 `approvals.spec` is `ask` → show the criteria and wait for an OK.
 
 ## 3. Ask ContextQA for tests
+
+**Is there a page to test?** ContextQA generates tests for screens only. A change with no screen is refused and still costs the 20 credits:
+don't call the generator, write API tests (`cqa-factory` `references/behind-the-page.md`, section 4).
 
 Check the credit ceiling first (about 20 credits for one generation; the `cqa-factory` skill has the rule).
 
@@ -54,6 +72,12 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
        prerequisite: the sign-in is added separately." Without it, "Sign in as the test user from the
        environment."
      - the Testability lines: which existing data to use, and how each value is entered.
+     - what you found when you looked (`cqa-factory` `references/go-card.md`, section 1), under the heading "What we know about the app": the
+       address every test opens and that it is this change's build, the role to use, the exact screen texts, and the names of existing tests that already
+       cover something, with "don't write these again". Generation does not look at any of this itself. The tool has an
+       `additional_context` input → put this part there instead.
+     - full mode with `AC-E` criteria: those criteria after the acceptance criteria, and the line "Also
+       write one test for each AC-E criterion, named 'Edge: <criterion>'." Same generation, no second call.
      - one line on how to check, to keep the checks few. Each check in an AI step costs one model round
        trip (16 to 22 s), and generation still writes one check per field even with this line (one of
        our runs: 8 actions in 176 s), so it trims repeats, not the per-field cost: "In each test, check only what its criterion says, each value once, with
@@ -72,9 +96,15 @@ Check the credit ceiling first (about 20 credits for one generation; the `cqa-fa
 
 ## 4. Keep the right tests
 
-- Map each generated test to the criterion it checks. Keep at most `limits.max_tests_per_item`.
-  Prefer one test per criterion.
+- Map each generated test to the criterion it checks. Read its steps for this; its name or tag can be
+  wrong. A criterion that says "A and B" needs both checked. Keep at most `limits.max_tests_per_item`. The
+  limit would drop the only test of a criterion → ask to raise it; never leave the gap silently.
+  Prefer one test per criterion. In full mode, keep up to that many more for the `AC-E` criteria.
+- Full mode with `AC-A` criteria: make the API tests now (`cqa-factory` `references/testing-modes.md`,
+  "API checks"), one per criterion, and show them in the same table.
 - Discard tests that check nothing in the spec. Say which and why.
+- A criterion about something that must stay as it is ("the old filter still works") → mark its test `keeps`.
+  Every other test is `new`: it must fail before the change (`cqa-run-and-verify`, section 1b).
 - A criterion with no test is a gap. List it.
 - `approvals.tests` is `ask` → show the table (criterion → test name and id) and wait.
 - Generated tests are pending until accepted. `manage_requirements` `action="accept"` with
@@ -102,6 +132,21 @@ session has expired: that is an environment problem (`cqa-run-and-verify`, secti
 To check the profile before the first run: `manage_auth_profiles` `action="status"` with `profile_id`
 (there is no `get`); `session.state` should be `valid`.
 
+## 4c. Every value is filled
+
+Before the first run, list the variables in the kept tests and their prerequisites (`*|name|`, `${name}`).
+Each needs a value: a parameter of the environment, a value stored on the test case, a data profile, or an
+earlier step that saves it. One has none → repair the binding now, with the evidence written down
+(`cqa-run-and-verify`, section 3b). Before the first run this is not a fix round and does not use up the
+test's one repair. A value missing in the environment is an `env_change`: ask.
+
+## 4d. Lock the approved tests
+
+After the OK (or `auto`) and the changes of sections 4b and 4c, copy each kept test to `tests-approved.json`
+in the run folder: test id, name, prerequisite ids, and for each step in order its id, its instruction or
+action, its test data and what it expects. Copy the values exactly from `get_test_case`. The scorecard compares
+the tests with this file (`cqa-release-scorecard`, section 2). Never edit the file afterwards.
+
 ## 5. Group them
 
 - One suite and one test plan named `<ID> <title>`, on the factory environment.
@@ -114,10 +159,13 @@ To check the profile before the first run: `manage_auth_profiles` `action="statu
 
 ## Output
 
-A table: criterion → test case id → status (`kept`, `gap`). Write it into `specs/<ID>.md` too.
+A table: criterion → test case id → phase (`acceptance`, `wrong_input`, `api`) → status (`kept`,
+`gap`). Write it into `specs/<ID>.md` too.
 
 ## Rules
 
-- You never write or edit the steps of a ContextQA test in this stage. ContextQA writes them. Swapping
+- You never write or edit the steps of a **generated** test in this stage. ContextQA writes them. Swapping
   the login prerequisite for the sign-in case (section 4b) is the one change you make, and you report it.
+  The exception is full mode's API tests, which you write from the `AC-A` criteria when ContextQA has no
+  OpenAPI file to generate them from; you show them at the `tests` approval point.
 - Never put credentials into the spec or the chat. Point to the environment's parameters instead.

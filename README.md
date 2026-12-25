@@ -25,9 +25,9 @@ Set up ContextQA using https://raw.githubusercontent.com/indivatools/contextqa-s
 ```
 
 **The AI Software Factory.** Does everything the first line does, then sets the factory up in the
-project you have open: checks your ContextQA account, environment, tracker and repository, asks you
-once for the steps, approval points and credit ceiling, and writes `.contextqa/factory.json`. It does
-not start a factory run or spend credits.
+project you have open: reads what your repository already uses, checks your ContextQA account,
+environment and tracker, lets you take the recommended settings or choose them, and writes
+`.contextqa/factory.json`. It does not start a factory run or spend credits.
 
 ```text
 Set up the ContextQA AI Software Factory using https://raw.githubusercontent.com/indivatools/contextqa-skills/main/llms-install-factory.md. You have my OK to install or update the ContextQA skills and MCP server, sign me in, and set up the factory in this project.
@@ -121,14 +121,45 @@ the real app, and a person merges. Options live in `.contextqa/factory.json` in 
 
 | Skill | Use when |
 |---|---|
-| **`cqa-factory-setup`** | Set the factory up in a repo, or change its options: which steps run, where it stops for your approval, the credit ceiling, the ContextQA environment. Checks account, workspace, environment, tracker, repo enrolment and credits read-only first, and writes `.contextqa/factory.json`. |
-| **`cqa-factory`** | Run the factory on a backlog (ticket ids or `.contextqa/backlog.md`): every item through the stages below, with a credit ledger, per-item stop rules and a board. Runs only when you ask for it by name. |
+| **`cqa-factory-setup`** | Set the factory up in a repo, or change its options. Reads the repo first (Node, Java or Python version, package manager, lint, types, tests, Sonar), then you take the recommended settings or choose group by group: the checks that must pass, good-practice skills, steps, approvals, credit ceiling, testing mode, ContextQA environment. Checks your ContextQA account read-only and writes `.contextqa/factory.json`. |
+| **`cqa-factory`** | Run the factory on a backlog (ticket ids or `.contextqa/backlog.md`): every item through the stages below, with a credit ledger, per-item stop rules and a board. Starts when you ask for it by name, or ask in plain words for something to be fixed or built and tested with ContextQA; nothing is built or paid for before your "go". |
 | **`cqa-spec-to-tests`** | Turn a request into numbered acceptance criteria, have ContextQA generate tests from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. |
 | **`cqa-build`** | Build one item: the smallest change on a new branch, the repo's own checks, a build ContextQA can reach, a second-agent review, and a push or PR only if the options allow. |
 | **`cqa-run-and-verify`** | Run an item's tests on the real build, read the evidence for each failure, tell an app bug from a test or environment problem, fix the app in capped rounds, and report pass or fail per criterion. Never changes what a test checks. |
 | **`cqa-pr-impact-loop`** | For a pull request: the existing tests the change could break, run on the PR's own build, with failures fixed in capped rounds. "0 impacted" means nothing to run, never "safe". |
 | **`cqa-bug-loop`** | One bug from report to verified fix: reproduce it on the real app before touching code, fix it from the evidence, re-run the regression test on the fixed build, and update the ticket only if allowed. |
-| **`cqa-release-scorecard`** | After a person merges: re-run the finished items' tests once on the base branch or release environment, then a scorecard per item with evidence links and what was not covered. |
+| **`cqa-release-scorecard`** | After a person merges: re-run the finished items' tests once on the base branch or release environment, then a scorecard that opens with a GO / NO-GO recommendation, with a row per item, evidence links and what was not covered. |
+
+**It works the way your repo works.** The factory builds on the runtime version your repo names, never the
+newest one, and installs from your lockfile. You choose which of your own checks (lint, format, types, unit
+tests, Sonar, secret scan) must pass before an item is done, which only report, and which are off. Setup can
+also copy short practice skills into your repo, all or only the ones you pick: git, code style, tests, Sonar,
+security and coding. Your repo's own rules always win over them.
+
+**Proof, not promises.** A bug's test first runs on the old build, where it must fail. A corrected test step is written down with its
+old and new value. Full testing also compares the approved tests at the end, so a changed check is always shown. Each item ends with a short card, also in its pull
+request: what the coding agent claimed, what the real run showed before and after, and what nobody checked.
+
+**Two testing modes.** You pick one at setup, and can change it for one run in the prompt.
+
+- **Standard** (the default): tests the ticket's acceptance criteria, up to 4 tests per item, on
+  Chrome. Bugs are reproduced before the fix and checked after it.
+- **Full**: standard, plus wrong input and edge cases, the same tests on the other browsers your plan
+  offers (Firefox, Safari, Edge), at a phone and a tablet screen size, and API tests for items that
+  change an API. It costs more credits (about 50 more for an item with 4 tests); the factory shows the
+  estimate and asks before going past your credit ceiling. Say "Run the ContextQA factory on ABC-12
+  with full testing" to use it once.
+
+Full mode does not test accessibility, page speed, load, security or the database: ContextQA's MCP
+server has no tool that runs them. The scorecard always lists them under "What this run does not
+cover".
+
+**GO / NO-GO.** The scorecard opens with "Recommendation: GO" only when every required test ran and
+passed on the build under test. Every test and phase gets one status: passed, failed, blocked (it
+could not run: an environment gap, the credit ceiling, a phase your plan does not offer), excluded (you
+left it out) or not applicable. Any failed or blocked required test makes it NO-GO, with the reason;
+blocked tests are listed apart from failed ones, so you can tell a product failure from a run that
+could not check. It is advice: a person still decides and merges.
 
 In Claude Code the plugin also adds a read-only `cqa-reviewer` subagent that `cqa-build` uses for the
 review.
@@ -194,8 +225,10 @@ Each skill auto-triggers on prompts matching its description, or name it:
 > /cqa-impact PR #142
 > /cqa-bug-hunter https://staging.myapp.com
 > /cqa-tunnel expose localhost:3000
-> /cqa-factory-setup
+> Fix this with ContextQA: after I edit a note, the old topic stays
+> Take ABC-12, ABC-13 and ABC-15 tonight and show me the proof in the morning
 > /cqa-factory ABC-12 ABC-13
+> /cqa-factory ABC-14 with full testing
 ```
 
 For `/cqa-impact` and `/cqa-debug`, **plain pasted text is a first-class

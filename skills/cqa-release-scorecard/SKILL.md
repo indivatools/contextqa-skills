@@ -1,12 +1,12 @@
 ---
 name: cqa-release-scorecard
-description: Finish a factory run - re-run every finished item's ContextQA tests once on the base branch or release environment, then write a scorecard per item (spec, tests, runs, PR impact, regression, rounds, time, credits, status) with evidence links and an honest list of what was not covered. Use as the last stage of cqa-factory, or when the user says "release check", "scorecard", "are we ready to release", or "summarise the factory run".
+description: Finish a factory run - re-run every finished item's ContextQA tests once on the base branch or release environment, then write a scorecard that opens with a GO / NO-GO recommendation and has one row per item (spec, tests, runs, full-mode phases, PR impact, regression, rounds, time, credits, status) with evidence links and an honest list of what was not covered. Use as the last stage of cqa-factory, or when the user says "release check", "scorecard", "are we ready to release", or "summarise the factory run".
 ---
 
 # Release check and scorecard
 
-A person decides to release. This skill gives them the evidence. Options: `steps.scorecard`,
-`environment.*`, credit ceiling.
+A person decides to release. This skill gives them the evidence and a recommendation. Options:
+`steps.scorecard`, `environment.*`, `testing.*`, credit ceiling.
 
 ## 1. Release check
 
@@ -17,7 +17,8 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
 
 1. Which build: the base branch after the merges, or the release environment the user names.
    With `tunnel`, check out `git.base_branch`, rebuild, and confirm the URL answers.
-2. Count the cases: every test of every `done` item, plus each fixed bug's regression test.
+2. Count the cases: every test of every `done` item, plus each fixed bug's regression test. In full
+   mode, the phase cases too, each on the browser or screen size it ran on in the factory run.
    Check the credit ceiling. Not enough left → run the bug regression tests first, then features in
    backlog order, and list what did not run.
 3. Run them once (`cqa-run-and-verify`, section 2). No fix loop here: a failure on the base branch is
@@ -39,24 +40,74 @@ the session said along the way:
 - Every number carries its source (result id, ledger rows, balance read at <time>). A number you
   cannot trace to one is written "unknown", never filled in from memory.
 
+### Did the tests stay the same?
+
+Read each test again (`get_test_case`) and compare it with `tests-approved.json`, step by step. Also look at the
+repo's own tests in the item's diff: a test deleted, skipped or made weaker.
+
+| Difference | Then |
+|---|---|
+| None | "Tests unchanged since they were approved" |
+| A data repair listed in `test-repairs.md`, or the re-check setting on AI steps | Name it. The test counts |
+| The run saved what an AI step did, and the step's instruction is the same | Name it. The test counts |
+| Anything else: a check changed, a step gone, a repo test made weaker | The test is `blocked: changed after approval`, and the change is shown. A person can approve it |
+
+No `tests-approved.json` (an older run) → "not compared".
+
+### The proof cards
+
+One card per item, from [references/proof-card.md](references/proof-card.md): what the agent claimed, what the
+runs showed before and after, and what was not checked. Put them under the table.
+
+### The recommendation line
+
+The first line of the scorecard, before the table:
+
+- `**Recommendation: GO.** Every required test passed on <the branch builds | the merged build>
+  (<passed> of <required>). A person still reviews, decides and merges.`
+- `**Recommendation: NO-GO.** <how many required tests failed and how many were blocked, then each
+  one with its item, criterion and phase>. A person still reviews, decides and merges.` When none
+  failed and some were blocked, say it plainly: "No test failed; <n> required tests were blocked
+  (<reason>)." 
+
+The second line names the testing mode in force and where it came from (file or prompt), and the
+phases, for example `Testing: full (from the prompt): wrong input, other browsers, screen sizes, API.`
+
+Which tests are required, the five statuses, and when the answer is NO-GO: the `cqa-factory` skill's
+`references/testing-modes.md`, "Required tests and the recommendation". In short: every test, phase
+and item gets one status, `passed`, `failed`, `blocked`, `excluded` or `not applicable`, with a run
+link or a reason. GO only when every required test is `passed` on the confirmed build under test,
+every criterion has a test and no item stopped. Any required test `failed` or `blocked` (environment
+gap, credit ceiling, round limit, a full-mode phase that could not run, an unconfirmed build) →
+NO-GO. The same for a check set to `required` in `quality`. `excluded`, `not applicable` and `advise` do not
+count.
+
+Count from the results read now, not from the session. No percentage, no score. Before the merge the
+line is about the branch builds; after the release check, about the merged build (a release-check
+failure makes it NO-GO).
+
 One row per item:
 
 | Column | From |
 |---|---|
 | Item, type, title | the board |
 | Spec | number of criteria; vague lines flagged |
-| Tests | kept / generated; criteria with no test |
-| Run on the build | passed / failed / not run, per criterion |
-| Bug | failed before the fix for the reported reason (step and input it created)? passed after? |
-| PR impact | impacted count, passed / failed, or "nothing to run" or "skipped" |
-| Release check | passed / failed / not run |
+| Tests | kept / generated; criteria with no test; how many failed on the old code, as they should; unchanged since approval, or what changed |
+| Run on the build | the build's commit; per criterion: passed / failed / blocked, with run link or reason |
+| Full-mode phases | per phase: passed / failed / blocked / excluded / not applicable, with browser or screen size and run link or reason. Standard mode: `excluded (standard mode)` |
+| Checks | per check in `quality`: passed / failed / blocked / excluded, with the command and commit (from `checks.md`), or the PR link for Sonar. New problems only; name the old ones on the base branch in one line. `advise` results are shown and do not count |
+| Bug | failed before the fix for the reported reason (step and input it created)? passed after? Which inputs from the report were not tried. The times: verdict, cause named, first code change. A code change before the verdict is said in plain words |
+| PR impact | impacted count, passed / failed / blocked; "nothing to run"; "excluded" when off. A capped or cut-short result is "partial (<n> of <m> analysed or run)", never "0 impacted" or "safe" |
+| Release check | passed / failed / blocked, or "not run yet" before the merge |
 | Rounds | fix rounds used; test data repairs (from `test-repairs.md`), each with its evidence |
 | Time | start to end of the item |
 | Credits | estimate from the ledger; real figure from this run's own `usage` rows if the owner could read it (never the org-wide `summary`) |
 | Status | done / needs human / skipped, with the reason |
+| Recommendation | GO or NO-GO for this item, with the reason |
 | Evidence | ContextQA result links |
 
-Under the table, answer these for the run as a whole, one line each, from the rows above:
+Under the table, list the **blocked** required tests on their own (test, phase, reason), apart from
+the failed ones. Then answer these for the run as a whole, one line each, from the rows above:
 1. Was each spec testable?
 2. Did each criterion get a test?
 3. Did the tests pass on the real build?
@@ -68,13 +119,21 @@ Under the table, answer these for the run as a whole, one line each, from the ro
 
 Always add this section. Name what was not checked, for example:
 - stages turned off in `steps`, or skipped (no PR, no tracker, fixed URL);
-- kinds of testing the run did not do (performance, security, accessibility, other browsers, mobile)
-  unless tests for them ran;
+- in standard mode: the full-mode phases (wrong input and edge cases, other browsers, phone and
+  tablet screen sizes, API checks), and that a run "with full testing" adds them;
+- in full mode: phases dropped for this run, or not applicable to an item, each with the reason;
+- always, because ContextQA's MCP server cannot run them: accessibility, page speed and performance,
+  load, security (OWASP Top 10), database contents, real phones and native mobile apps (the list and
+  reasons are in `references/testing-modes.md` of the `cqa-factory` skill);
+- checks the repo does not have, or set to `off` or `advise`;
+- inputs from a bug report that were not tried, and a bug reproduced in another place than reported;
 - items stopped by the credit ceiling or the round limit;
 - results that are estimates (credits for non-owners);
 - tests whose data the run repaired (they passed on repaired data).
 
 ## Rules
 
-- Report only what the runs say. A test that did not run is "not run", never "passed".
-- Never merge, tag, deploy or release. Those are a person's steps.
+- Report only what the runs say. A test that did not run is `blocked` (required) or `excluded` /
+  `not applicable` (not required), never `passed`.
+- Never merge, tag, deploy or release. Those are a person's steps, whatever the recommendation says.
+- Never write GO when a required test is unknown, missing or blocked.
