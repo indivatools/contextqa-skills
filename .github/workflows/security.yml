@@ -27,7 +27,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Two rules are off: they flag any variable path or regex, meant for servers
+      # taking untrusted requests. The scripts here are local command-line tools.
       - name: Static analysis
         run: >
           docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.181.0
-          semgrep scan --config p/default --config p/python --config p/javascript --error --metrics off
+          semgrep scan --config p/default --config p/python --config p/javascript --exclude-rule javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
+          --exclude-rule javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
+          --error --metrics off
