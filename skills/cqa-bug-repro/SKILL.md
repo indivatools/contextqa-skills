@@ -31,6 +31,8 @@ hands back a structured bundle.
 - **Fetch the body first.** Matching MCP → `gh issue view` / `glab issue view` →
   `curl`. **Never pass a raw URL as `ticket_text`** — the tool reads the text,
   not the link. Plain pasted text is a first-class input.
+- **Give the input the way a user types it.** A report that shows the stored text (markdown with `\*`, HTML, JSON) is typed into the page and the
+  app changes it again, so the run tests other text. Rewrite it as typed text, or say in the ticket that it is put in through the API.
 - **`deployment_info` defaults to assuming local changes are immediately live**
   at `url` (hot reload, or a tunnel — see `/cqa-tunnel`). If a build or deploy
   step stands between the fix and the app, say so here, or a verification run

@@ -79,9 +79,24 @@ as their own backlog item.
 
 ### Sonar
 
-Sonar checks a pushed pull request, not the local folder. So:
+Two halves. The first runs before the commit, so a new finding costs no push and no waiting.
+
+**On this machine, before the commit.** JavaScript and TypeScript only:
+
+`node <this skill's folder>/scripts/sonar-local.cjs --base origin/<git.base_branch> --tools <folder with node_modules>`
+
+- It runs Sonar's own open rules (`eslint-plugin-sonarjs`) on the files the branch changed, and lists only what is **new** compared with the base branch. It never writes to the repo.
+- The repo has `eslint-plugin-sonarjs` itself → `--tools` is the repo folder. Else the tools live once outside the repo, for all repos, and are installed only after a yes (at setup, or on the card):
+  `npm install --prefix ~/.cache/contextqa-factory/sonar-tools --ignore-scripts --no-audit --no-fund eslint@10.17.0 eslint-plugin-sonarjs@4.2.3 typescript-eslint@8.79.0 typescript@6.0` (about 65 MB).
+  Never add them to the repo's own packages for this.
+- `"checked": false` (exit 2) → "not checked", with its reason. Exit 1 → new findings: fix the cause. A comment that switches a rule off hides nothing: Sonar doesn't read it.
+- `no_rules_for` and `without_types` are parts it did **not** (fully) check: name them, also when nothing new was found.
+- Say what it is: "Sonar rules on this machine: 0 new". It is not the quality gate: coverage, duplication and the rules of other languages come from the pull request. Other languages: the repo's own Sonar
+  scanner when it has one that works without the server, else only the pull request.
+
+**On the pull request.** The real result. So:
 - The PR exists → read its result from the PR's checks (`gh pr checks <number>`), and open the issues it links.
-- No PR yet → ask. Never push or open a PR only to get a Sonar result.
+- No PR yet → `required`: ask; `advise`: report the local rules and "pull request result not read". Never push or open a PR only to get a Sonar result.
 - The result can't be read (no access, no check on the PR) → the status is `blocked`, with the reason. It is
   never "passed".
 - Never mark an issue as false positive, and never exclude a file, to get a pass. A person does that.

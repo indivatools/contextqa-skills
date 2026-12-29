@@ -37,6 +37,8 @@ them. Options from
 
 - The smallest change that meets every acceptance criterion. No unrelated refactors.
 - Read nearby code and follow it.
+- A choice between two sound designs → `approvals.design_decisions`: `ask` → one question with your recommendation; `auto` → take that one and write "Decided: <this> over <that>, because
+  <why>" in the run folder and the PR body. Limits: `cqa-factory` `references/options.md`, "Choices while building".
 - For a bug: no code change until the reproduction has a verdict (`cqa-bug-loop`, section 1). Then say
   which file and line causes it, and only then change it.
 - Never remove or loosen a check the server does on its input or on who is calling, to make something work.
@@ -52,6 +54,10 @@ them. Options from
 - **Run the checks** in `quality`: `required` ones must pass, `advise` ones are reported, `off` ones are
   skipped. No `quality` group → the repo's tests, linter and build. Only new problems count against the
   item; the ones from the starting point do not. A check that rewrites files runs only on files you changed.
+- **Sonar's rules, before the commit** (`quality.sonar` not `off`): run `sonar-local.cjs` on the changed files (`cqa-factory-setup`, `references/project-checks.md`, "Sonar"). Fix what is
+  new. `could not check` is not a pass.
+- **The areas the change touches** (`coverage`): APIs, database, services, logs, late work. How, and what each value means: `cqa-factory` `references/behind-the-page.md`. Write one line
+  per area to `checks.md`.
 - Fix the cause. Never silence a finding, change a check's rules, skip a commit hook (`--no-verify`) or
   loosen a test to get a pass.
 - Add or update a unit test when the repo has tests. `quality.unit_tests` `required` → one for each criterion
@@ -75,6 +81,10 @@ ContextQA tests what the environment URL serves. Check `environment.app_url_from
   the run at that URL; changing the environment's URL is an `env_change` approval.
 - `fixed`: the shared URL does not serve this branch. Say so. Skip `cqa-run-and-verify` for this item
   and rely on PR impact or the release check.
+
+**Live marker.** While the old build is still served, choose how the release check will see the new one, and write it to the run folder (`live.json`): the address that answers with
+the commit, when the app has one; else an address and a short text that only the new build gives. Open it on the old build first: the text must not be there. An address that merely answers `200`
+proves nothing: many apps answer that for every path.
 
 Write the commit you built from (`git rev-parse HEAD`) to the run folder (`build.txt`, one line per
 item: item, branch, commit, time). `cqa-run-and-verify` checks it before every round.
@@ -117,8 +127,8 @@ yourself in a separate pass. The reviewer answers one of:
   card when they are done.
 - The base branch moved after the item's last run → say in the PR how many commits. Merge it again only on a
   conflict; then the checks and the item's ContextQA tests run again, inside the credit ceiling.
-- **Sonar** (`quality.sonar` not `off`): it needs the PR. PR open → wait for its check, read it
+- **Sonar on the PR** (`quality.sonar` not `off`): the real result, with coverage and duplication, needs the PR. PR open → wait for its check, read it
   (`gh pr checks <number>`), and fix the new issues as a fix round. No PR and it is `required` → ask: "Sonar can
   only check this in a pull request. Open one?" Never open one for it by yourself. No answer, or no result to
-  read → `blocked`. No PR and it is `advise` → "not run: no pull request".
+  read → `blocked`. No PR and it is `advise` → "pull request result not read: no pull request", next to the result of the local rules.
 - Never force-push. Never merge.

@@ -134,7 +134,7 @@ few cases on the finished build that check later versions, and a person merges. 
 | Skill | Use when |
 |---|---|
 | **`cqa-factory-setup`** | Set the factory up in a repo, or change its options. Reads the repo first (Node, Java or Python version, package manager, lint, types, tests, Sonar), then you take the recommended settings or choose group by group: the checks that must pass, good-practice skills, steps, approvals, credit ceiling, testing mode, ContextQA environment. Checks your ContextQA account read-only and writes `.contextqa/factory.json`. |
-| **`cqa-factory`** | Take a bug, a feature or a backlog from one sentence to a tested change. One short page for the agent: build with local browser tests, try to break it, one review for medium and large items, then a few ContextQA cases on the finished build and an 8-line receipt. Also judges saved cases that went red after an app change. Nothing is built or paid for before your "go". |
+| **`cqa-factory`** | Take a bug, a feature or a backlog from one sentence to a tested change. One short page for the agent: build with local browser tests, try to break it, one review for medium and large items, then a few ContextQA cases on the finished build and a short receipt. Also judges saved cases that went red after an app change. Nothing is built or paid for before your "go". |
 | **`cqa-spec-to-tests`** | Full testing: turn a request into numbered acceptance criteria, have ContextQA generate tests from them before any code is written, keep the ones that check a criterion, and group them into a suite and plan. |
 | **`cqa-build`** | Full testing: build one item: the smallest change on a new branch, the repo's own checks, a build ContextQA can reach, a second-agent review, and a push or PR only if the options allow. |
 | **`cqa-run-and-verify`** | Full testing: run an item's tests on the real build, read the evidence for each failure, tell an app bug from a test or environment problem, fix the app in capped rounds, and report pass or fail per criterion. Never changes what a test checks. |
@@ -148,9 +148,15 @@ tests, Sonar, secret scan) must pass before an item is done, which only report, 
 also copy short practice skills into your repo, all or only the ones you pick: git, code style, tests, Sonar,
 security and coding. Your repo's own rules always win over them.
 
-**Proof, not promises.** A bug's test must fail on the old code first. A result counts only for the commit it ran on. Each item ends with a receipt of 8 lines: what
+**Proof, not promises.** A bug's test must fail on the old code first. A result counts only for the commit it ran on. Each item ends with a short receipt: what
 was tested, what ContextQA caught ("nothing" is a normal answer) and what nobody checked. A page with before and after results, and contract and receipt files, are
 options. Full testing also compares the approved tests at the end, so a changed check is always shown.
+
+**More than the screen.** When a change touches them, the factory also checks the API, the saved row in your test database, the services it calls, the server log and work that finishes later. You decide per area:
+automatic (the default), required, report only, or off, in the options or for one run ("also check the database", "skip the logs"). It reads a database only when it can tell that it is a test one, and never writes to it.
+
+**It starts when you want it to.** Out of the box ContextQA is used only when you ask for it. You can also let it suggest itself where it helps, ask you for each task or once per session, or always run. Each
+person can choose, and the words in your request always win.
 
 **Cases that survive a redesign.** Saved cases are short, check outcomes and not button texts, and keep one name per control. When one goes red after an app change, the
 agent first decides if the screen changed on purpose or the app is broken. A repair may change how a control is found, never what is checked.
@@ -165,7 +171,7 @@ agent first decides if the screen changed on purpose or the app is broken. A rep
   estimate and asks before going past your credit ceiling. Say "Run the ContextQA factory on ABC-12
   with full testing" to use it once.
 
-Full mode does not test accessibility, page speed, load, security or the database: ContextQA's MCP
+Full mode does not test accessibility, page speed, load or security: ContextQA's MCP
 server has no tool that runs them. The scorecard always lists them under "What this run does not
 cover".
 

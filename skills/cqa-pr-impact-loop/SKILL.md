@@ -15,9 +15,13 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 
 - PR number from the user, or from `gh pr view --json number,url,headRefName,headRefOid,baseRefName`.
 - Repo from `git remote get-url origin` → `owner/name`.
-- `manage_pr_impact` `action="list_repos"` → the entry with that name → `repo_id`.
-  Not listed, or not enabled → use the ad-hoc fallback (section 2b). Never enable a repository
-  yourself: it starts a paid code analysis and some plans allow only one enabled repository.
+- `manage_pr_impact` `action="list_repos"` → the entry with that name → `repo_id`. The list shows only the current workspace on newer servers.
+  Not in it → look in the other workspaces before you say "not enrolled": `list_workspaces` (every page), then `list_repos` with each `workspace_version_id` (reading only; don't switch the workspace).
+- **Enrolled in another workspace** (found there, or its `workspaceVersionId` is not the one of `get_current_workspace`) → the stored analysis looks only at that workspace's tests, so it says nothing
+  about the factory's. Tell the user in one line: "This repository is enrolled in workspace <X>, and the factory's tests are in <Y>. The stored analysis can't see them." Then use section 2b, and don't
+  `trigger` or `run` the stored one. Moving the repository to another workspace is the user's own choice in ContextQA: say that it exists, never do it.
+- The entry names no workspace and you can't find out → section 2b, and say that you couldn't tell.
+- Not listed anywhere, or not enabled → section 2b. Never enable a repository yourself: it starts a paid code analysis and some plans allow only one enabled repository.
 - No PR yet (`git.open_pr` false) → this stage is `skipped`. Say so.
 
 ## 2. Analyse
@@ -33,7 +37,7 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
    `status: COMPLETED`.
 4. `SKIPPED` or `FAILED` → report the reason and stop.
 
-## 2b. Fallback: repository not enrolled
+## 2b. Fallback: repository not enrolled, or enrolled in another workspace
 
 1. `analyze_impact` with the PR's title, a one-line description, and the diff (`git diff <base>...<branch>`).
    It answers in 16 s to 2 minutes, 0 credits. If it answers with a `job_id` instead, wait with `get_job`
@@ -43,7 +47,7 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 3. Before each run, check the case can run in the chosen environment: every `*|name|` in its steps
    and prerequisites is a parameter of that environment (`list_environment_variables`). A missing one
    fails in about 3 s and is still billed. List those cases as "cannot run here", don't run them.
-4. Report it as "ad-hoc impact (repository not enrolled)", never as the stored PR impact, and list the
+4. Run the picked cases on the PR's own build (section 4, the first point). Report it as "ad-hoc impact (repository not enrolled)" or "ad-hoc impact (repository enrolled in another workspace)", never as the stored PR impact, and list the
    tests you know the change touches that it did not pick (for a bug: its own regression test).
 
 ## 3. Read the summary, not the raw payload
@@ -52,6 +56,8 @@ This skill is the factory stage. Options: `steps.pr_impact`, `limits.*`, credit 
 - `preflight: null` means not checked. It is not clean.
 - Preflight findings such as a fixed URL in a step mean a green run proves nothing for that test. List them.
 - 0 impacted tests means nothing to run. Say "nothing to run", never "safe".
+- **0 tests searched is not 0 impacted.** `partialReasons` has `NO_CASES_SEARCHED`, or the text says "No existing test cases checked" → nothing was compared. Write "not checked: no tests were
+  searched" with the likely reason (another workspace, a tag scope that matches nothing, an empty workspace), and use section 2b when this workspace does have tests.
 - A capped or cut-short result (the analysis or the run covered only part of the change, a limit or
   page cap was hit, or the run stopped early) is **partial**. Say "partial: <n> of <m>" and what was
   left out. Never read it as "0 impacted" or as the full answer; the scorecard marks the impacted

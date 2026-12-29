@@ -82,7 +82,8 @@ Several inputs in the report → each one is tried. One reproduction can cover t
 Else one run per input, inside the credit ceiling. One that behaves differently is its own finding. List
 the inputs that were not tried.
 
-Keep the regression test case id the reproduction saved. Write the verdict and its time to the board.
+Keep the regression test case id the reproduction saved. Write the verdict and its time to the board, then the cause (file and line) and its time,
+and only then change code.
 
 ## 2. Fix
 
@@ -123,7 +124,8 @@ Only with a tracker, after a person has merged and the fix is deployed where the
 
 ## Report
 
-Verdicts with times: reported → reproduced → cause named → first code change → verified, with the result
-ids. The inputs from the report: reproduced, verified, not tried. Where it was reproduced. The
+This line first, times from the run's records, never from memory:
+`Times: verdict <hh:mm> → cause named <hh:mm> → first code change <hh:mm> → verified <hh:mm>`
+A code change before the verdict is said here in plain words. Then the result ids. The inputs from the report: reproduced, verified, not tried. Where it was reproduced. The
 failed step before the fix and the input the reproduction created. The PR link if one exists, the
 regression test id, credits used.

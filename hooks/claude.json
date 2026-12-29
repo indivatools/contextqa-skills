@@ -1,0 +1,16 @@
+{
+  "description": "At the start of a session, tells Claude when ContextQA should start by itself. Prints nothing while the setting is when_asked (the default). It only reads two local settings files.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/skills/cqa-factory-setup/scripts/start-mode.cjs\" session || true",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

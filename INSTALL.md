@@ -56,7 +56,8 @@ testing mode (standard: the ticket's acceptance criteria on Chrome; full: also w
 cases, other browsers, phone and tablet screen sizes and API checks, for more credits) and the
 environment; then it writes `.contextqa/factory.json` and lists anything still missing with the action
 that fixes it. It also tells you which permissions an unattended run would need, and adds none without
-your OK. It does not start a factory run or spend credits: you start the factory yourself with
+your OK. It also asks when ContextQA should start: only when you ask (the default), as a suggestion, after a question for each task
+or session, or always. It does not start a factory run or spend credits: you start the factory yourself with
 `cqa-factory` when you are ready. Running it again updates the install and asks before changing an
 existing options file.
 

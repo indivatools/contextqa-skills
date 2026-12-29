@@ -21,7 +21,7 @@ Plain-step cases you wrote yourself in standard testing: `cqa-factory` `referenc
   If the binding cannot be established or differs, mark it `blocked`. Recheck mutable targets after
   execution and discard the verdict if the deployment changed.
 - **Do the services it calls accept it?** The item changes server code or a flow that calls another service → check each of them
-  first, and note the time the round starts (`cqa-factory` `references/behind-the-page.md`, sections 1 and 2).
+  first, and note the time the round starts (`cqa-factory` `references/behind-the-page.md`, "The services this build calls" and "The server log").
 - **AI steps re-check the app** (`limits.ai_steps_recheck` true). Some generated steps are AI steps.
   By default an AI step records what it did on the first run and replays that later. In a factory the
   app changes between rounds, so make each of the **item's own** AI steps check again on every run:
@@ -106,7 +106,7 @@ A pass counts only when it proves its criterion. For each required test that pas
 - the action the criterion is about really happened (the record was saved, not only the button clicked);
 - the check looked at the value the criterion names, and that value is on the screen;
 - the server log for the time of the run has no error in this flow, when the item changes server code or calls another service. A
-  save can return success and still lose data (`cqa-factory` `references/behind-the-page.md`, section 2). No access → say "server log not read";
+  save can return success and still lose data (`cqa-factory` `references/behind-the-page.md`, "The server log"). No access → say "server log not read";
 - no value was left unfilled (`${...}`, `*|...|`) or empty.
 
 One of these is missing → `blocked: the pass is not proven`, with what is missing. Report the test as wrong

@@ -22,7 +22,7 @@ reason.
 | `wrong_input` | Wrong input and edge cases | The spec gets extra criteria for wrong input and edge cases (`AC-E1`, `AC-E2`, ...). The same ContextQA generation that writes the acceptance tests writes tests for them. Up to `limits.max_tests_per_item` more tests | Features and enhancements with an input the user types, picks or uploads |
 | `browsers` | Other browsers | Each acceptance test runs again on every other browser the org offers: `get_available_devices` `device_type="browser"`, then `execute_test_case` with `browser` = each `device_key` except Chrome and Chromium (for example `firefox`, `webkit` (Safari), `edge`) | Features and enhancements |
 | `screen_sizes` | Phone and tablet screen sizes | Each acceptance test runs again at one phone size and one tablet size: `get_available_devices` `device_type="viewport"`, the first `MOBILE` preset and the first `TABLET` preset. Set it on the test with `manage_test_case` `action="patch"`, `id`, `viewport_id`; run it; then set the test's own `viewport_id` back (section "Screen sizes") | Features and enhancements with a screen |
-| `api` | API checks | Up to `limits.max_tests_per_item` API tests (`create_test_case` `test_type="API_TESTCASE"`), one per API criterion (`AC-A1`, ...), run with `execute_test_case` | Items that add or change an HTTP endpoint the environment's URL serves. An item with no page of its own gets them in standard mode too, bugs included ([behind-the-page.md](behind-the-page.md), section 4) |
+| `api` | API checks | Up to `limits.max_tests_per_item` API tests (`create_test_case` `test_type="API_TESTCASE"`), one per API criterion (`AC-A1`, ...), run with `execute_test_case` | Items that add or change an HTTP endpoint the environment's URL serves. An item with no page of its own gets them in standard mode too, bugs included ([behind-the-page.md](behind-the-page.md), "An API, or a change with no page of its own") |
 
 Fewer browsers or presets come back for some orgs (some plans offer Chrome only). The factory uses
 only what `get_available_devices` lists for this org, read at the start of the run.
@@ -39,10 +39,12 @@ as passed:
 | Page speed and performance | No MCP tool starts a page speed or performance check |
 | Load (many users at once) | No MCP tool starts a load test |
 | Security (OWASP Top 10, scans) | No MCP tool starts a security scan |
-| Database contents | No MCP tool reads the app's database. A test checks only what the app shows or its API returns |
 | Real phones and tablets, native mobile apps | The factory builds and tests a web app. `screen_sizes` checks phone and tablet sizes in a desktop browser, not on a real device |
 | Third-party services on their own | Covered only as far as a test of this app uses them |
 | Bugs, in the extra phases | The full-mode phases run on features and enhancements. A bug's required tests are its reproduction before the fix and its verify after it |
+
+**The database is covered, in both modes**, when the change touches stored data and a test database can be read: on this machine, or in a ContextQA case when the environment has a database
+connection ([behind-the-page.md](behind-the-page.md), "Database"). Not possible → the receipt and the scorecard say "database not checked" with the reason.
 
 These are fixed facts about the MCP server, not settings. If a later MCP release adds a tool for one
 of them, a new phase is added here; until then, do not offer them as phases.
@@ -94,7 +96,7 @@ the failed ones, so a reader sees at once whether the product failed or the run 
 In both modes, each check set to `required` in `quality` (lint, types, unit tests, Sonar and so on) counts
 like a required test: it passed on the item's last commit, or it is `failed` or `blocked`. A problem that was
 already on the base branch does not make it `failed`. `advise` checks are shown and never change the line. A
-file with no `quality` group has no required checks here.
+file with no `quality` group has no required checks here. An area set to `required` in `coverage` counts the same way for every item that touches it.
 
 For a bug whose report names several inputs, each input is part of the verify. One that was not tried is
 `blocked`, with the reason.

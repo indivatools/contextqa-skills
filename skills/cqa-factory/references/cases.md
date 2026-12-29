@@ -1,7 +1,5 @@
 # Save a few cases in ContextQA
 
-The local tests already show that the change works. These cases watch it in later versions.
-
 ## 1. Before you write
 
 - **Address.** Open the environment's address three times from the shell, 5 seconds at most each (`curl -m 5`). One bad answer → restart the tunnel once and put the new address in the
@@ -27,7 +25,7 @@ The local tests already show that the change works. These cases watch it in late
 ## 3. Write
 
 For each case one `manage_test_case` `action="create"`: `name`, `environment_id`, `prerequisite_ids=[<sign-in case>]`, `disable_auto_wait_steps=true`. Then **one**
-`manage_test_step` `action="bulk_create"` with `test_case_id` and all steps. It repeats every step back, so don't split it up and don't list the case again.
+`manage_test_step` `action="bulk_create"` with `test_case_id` and all steps. Don't split it up, and don't list the case again.
 
 ```json
 {"actionName": "enter", "naturalTextActionId": 70, "element": "City",
@@ -57,13 +55,13 @@ actions, **never to a check**. E = `label` and `pwLocator`.
 - Addresses start with the environment's own variable: `"href": "*|base_url|/profile"`. Never a fixed address.
 - After a page opens, first check that its data is there. After a save, first check for its sign. `verifyValue` looks once, the others wait 5 s.
 - "Not there" also passes on an empty page: check something that is there first.
-- Plain steps only, about 2 seconds each. AI steps take far longer. Credits: steps ÷ 4 for each run, sign-in steps included.
+- Plain steps only: AI steps take far longer. Credits: steps ÷ 4 for each run, sign-in steps included.
 - An id is refused, or you need another step → [plain-steps.md](plain-steps.md).
 
 ## 4. Start, go on, read
 
 `execute_test_case` with `test_case_id` and `environment_id`: the new cases and the older ones you noted, all in one message. Cases that change the same record go one after
-the other. Do your other work, and keep the app and the tunnel up. Then one `get_execution_status` per case with `session_id`, `wait=true`, `timeout=90`, all in one message. Not finished → once more, then
+the other. Keep the app and the tunnel up. Then one `get_execution_status` per case with `session_id`, `wait=true`, `timeout=90`, all in one message. Not finished → once more, then
 report `still running`.
 
 Passed = `SUCCESS` with every step you wrote in `passed_steps`. Red, or a step marked as healed → [red-cases.md](red-cases.md).

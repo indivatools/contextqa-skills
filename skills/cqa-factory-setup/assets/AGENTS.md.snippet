@@ -5,9 +5,13 @@
 
 This repo uses ContextQA to keep checking what the agent builds.
 
-- A bug or a feature to build here → use the `cqa-factory` skill, also when the user asks in plain words ("fix ABC-12", "add a filter by
-  year"). It shows one card first and waits for a "go". By name: Codex `$` and `contextqa:cqa-factory`, Claude Code
-  `/contextqa:cqa-factory`. The user wants it without tests → do it the ordinary way.
+- **When ContextQA starts.** The user says "with ContextQA" → the `cqa-factory` skill (Codex `$` and `contextqa:cqa-factory`, Claude Code `/contextqa:cqa-factory`). "Without
+  ContextQA" → the ordinary way. The user says neither, and asks for a bug fix or a feature → use the `start` value from `~/.contextqa/start.json`, else from
+  `.contextqa/factory.json`, else `when_asked`:
+  `when_asked`: the ordinary way, and don't mention it. `suggest`: the ordinary way, and one line at the end when ContextQA would help with this change. `ask_each_task`: ask yes or no
+  before each task. `ask_each_session`: ask once, the answer holds for the session. `always`: use it; it shows one card first and waits for a "go".
+  A yes holds for the whole task or plan, also for later messages that only say "go on", and for the parts other agents do. ContextQA can't be used after all → say why and ask, before building.
+  Nobody there to answer → the two `ask_` values mean the ordinary way.
 - Options are in `.contextqa/factory.json`: checks that must pass, where to stop for approval, credit limits, testing mode, ContextQA
   environment. Use only the ContextQA MCP server named in `mcp_server`.
 - Use the runtime version this repo names, never the newest one. Run the repo's own lint, type and test commands before you call a

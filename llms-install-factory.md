@@ -119,7 +119,7 @@ Then tell the user how to start, as quoted bullets. Starting is their call: a ru
 credits up to the ceiling they chose, and stops at every `ask` approval point.
 
 - "Fix this with ContextQA: <what goes wrong>", in their own words. The agent looks first and shows one card; nothing is built or
-  paid for before their "go". At the end there is a receipt of 8 lines with the run links.
+  paid for before their "go". At the end there is a short receipt with the run links.
 - "Run the ContextQA factory on ABC-12 and ABC-13" (ticket ids), or list items in
   `.contextqa/backlog.md` and say "Run the ContextQA factory on my backlog". Claude Code:
   `/contextqa:cqa-factory`.

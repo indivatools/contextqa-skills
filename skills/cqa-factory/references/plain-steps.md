@@ -97,6 +97,25 @@ much slower than the last one → look at its steps. Write the label and metadat
 - **State that arrives later:** use an action that waits. Before a "once" check, add a waiting check for a sign that the work is done (a message, a class). Use think only if there is no such sign.
 - **After a failure:** later steps do not run. `"isStepOptional": true` lets the run go on, but then that failure does not fail the case. It exists on verifyTextContains, verifyValue, verifyElementVisible, verifyCurrentURL, verifyTitle and verifyEqualsRuntime. There is no "go on and still end failed". So independent checks go into separate cases.
 
+## 5a. A value in the database
+
+Only when the environment has a verified connection **to a test database**, never production: `manage_environment` `action="db_config_list"` gives its id (`dbConfigId`), `db_config_test` tries it. One read-only query for each step, for the
+record this case made. Set the step's own `environmentId` too: without it the step does not find the connection.
+
+```json
+{"actionName": "databaseverification", "naturalTextActionId": 641, "action": "Database Verification", "environmentId": 76,
+ "event": {"customEvent": "databaseverification", "Db_ID": 1, "dbConfigId": 1, "environmentId": "", "description": "",
+  "Db_query": [{"query": "SELECT city FROM profile WHERE email = 'factory-test@example.com'", "variableName": "row",
+   "assertionData": [{"jsonPath": "$[0].city", "verificationType": "equals", "expectedType": "string", "expectedValue": "Oslo"}]}]}}
+```
+
+- `$[0].city` is the field `city` of the first row. Numbers: `"expectedType": "number"`. Order the rows when more than one can come back.
+- Put it after the check that the save is done on the page. Run the case once with a wrong expected value and see it fail, then set the right one: a query that finds nothing must not pass.
+- `DB_CONFIG_NOT_FOUND` → the connection is not in the environment of the step or the run. Both are right and it still comes → the check is `blocked`, not the app's fault. Check the row on this
+  machine.
+- Put it in a case of its own (tag `database`), apart from the screen checks: the release check leaves it out where the environment is production.
+- The query only reads. Never a password or personal data of a real person in it.
+
 ## 6. Common mistakes
 
 Messages come from the product's code †.

@@ -36,7 +36,7 @@ Write `specs/<ID>.md`:
     the app already offers to hold it still (a slow test endpoint, a flag); none → the criterion is a
     gap, not a test.
   - *Late work*: a job, queue or AI call that changes the record after the save. Write the final state and the longest time it may take
-    (`cqa-factory` `references/behind-the-page.md`, section 3).
+    (`cqa-factory` `references/behind-the-page.md`, "Work that finishes after the save").
 
   Missing seed data is a question for the user, not a change you make: never add records to the
   environment yourself (`cqa-build`, section 3).
@@ -61,7 +61,7 @@ deleting data the user did not ask to delete, secrets) → mark it `needs human`
 ## 3. Ask ContextQA for tests
 
 **Is there a page to test?** ContextQA generates tests for screens only. A change with no screen is refused and still costs the 20 credits:
-don't call the generator, write API tests (`cqa-factory` `references/behind-the-page.md`, section 4).
+don't call the generator, write API tests (`cqa-factory` `references/behind-the-page.md`, "An API, or a change with no page of its own").
 
 Check the credit ceiling first (about 20 credits for one generation; the `cqa-factory` skill has the rule).
 

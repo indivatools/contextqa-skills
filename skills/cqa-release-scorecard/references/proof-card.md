@@ -1,6 +1,6 @@
 # The proof card
 
-For full testing and the scorecard. A standard item already has its 8-line receipt (`receipt.md`): use that as its card.
+For full testing and the scorecard. A standard item already has its receipt (`receipt.md`): use that as its card.
 
 One small card per item. It says what the coding agent claimed, what the real run showed, and what nobody
 checked. It goes in three places: the chat when the item ends, the item's pull request, and the scorecard.
@@ -30,7 +30,7 @@ Feature or enhancement:
 Bug: the first line becomes `Before the fix: failed at "<step>", as reported [run]`.
 
 Rules:
-- At most 8 lines. Leave out a line that does not apply. `Not checked` always stays.
+- At most 9 lines. Leave out a line that does not apply. `Not checked` always stays.
 - Every result is read from the run now (`get_test_case_results`, `get_test_step_results`) and has its link. Never
   write one from memory.
 - One card per item, and one comment or section per pull request: update it, don't add another.

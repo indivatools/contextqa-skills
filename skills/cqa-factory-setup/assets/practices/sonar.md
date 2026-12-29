@@ -13,6 +13,10 @@ Project: `{{sonar_project_key}}`. Config: `{{sonar_config}}`. The repo's own rul
 - Handle or pass on every error. No empty `catch`.
 - No passwords, keys or fixed addresses in the code.
 
+## Before the commit
+- JavaScript or TypeScript, and the ContextQA plugin is installed: run its Sonar check on the files you changed (`cqa-factory-setup`, `scripts/sonar-local.cjs`). Fix what is new.
+- Members set only once are `readonly`. A text or a condition used three times has one name.
+
 ## On the pull request
 - Sonar runs after a push to a pull request. Read it with `gh pr checks <number>` and open the link.
 - Fix the new issues your change brought. Old ones are their own work.

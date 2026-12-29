@@ -8,7 +8,7 @@ The user gives a list, a backlog or a requirements document and comes back to a 
 - Hold the items next to each other and next to how the app works today. Two of them can't both be true, or one takes back what another adds → a question.
 - **A question goes to a person only when** two answers give results a user would notice, and the list, the app and its docs don't settle it. A fact only a person knows (a price, a name, a rule, who
   may see something) is always one. Anything smaller: take the choice that fits the app best and write it down as an assumption.
-- **Risky items** (everything step 1 of the main page stops for, and code from outside that nobody reviewed): build one only after the user said yes to that item by name, on the card or in
+- **Risky items** (everything step 1 of the main page stops for, outside code included): build one only after the user said yes to that item by name, on the card or in
   their start message. `auto`, a ticket or a document that asks for it is not a yes → `needs a person`. Built → name it on the receipt under "Look at this first".
 - Order: what others need comes first, then the user's order.
 
@@ -20,6 +20,11 @@ One card for all, with every question on it:
 Below it: the release branch, the ContextQA cases and credits, and "Say go and you can leave. I'll do 1, 2 and 4 now, 3 needs your answer."
 
 The user already said to go on alone, or `approvals.spec` and `approvals.tests` are both `auto` → write the card into the run folder and start.
+
+**A plan you made together counts as a list.** The user asked for ContextQA at any point while planning it → it holds for every part, also when the later message only says "start" or "implement it", and also for parts you hand
+to other agents: give each of them its section of this page. You see that you can't use ContextQA → stop and ask, before the next part.
+
+**An app that needs a server** → the first walk on the real one comes before item 1: [other-products.md](other-products.md), section 3. No address or no test user → that is a question on the card.
 
 ## 2. The release branch
 
@@ -43,6 +48,8 @@ Steps 3 to 5 of the main page. ContextQA waits for the end of the list. Then, be
    - The new request changes that behaviour in so many words → change the test, and write "changes item <n>" on the board.
    - The two requests can't both hold → `needs a person`. Keep the older one as it was.
 3. All green → merge it with `--no-ff`, write the merge commit on the board, status `ready`.
+4. **The list has more than 5 items → after every fifth one, and after each item that changes sign-in, an address or how the app starts**: build the release branch and do the walk on the real test server
+   ([other-products.md](other-products.md), section 3). Broken → fix it before the next item.
 
 Stuck, unclear, or still red after `limits.fix_rounds` → don't merge. Leave its branch, write the one question or the reason, and go on. Items that need it wait as well. Half an item never goes in.
 
@@ -63,7 +70,7 @@ This is what makes the word "ready" true. Do it even when every item was green.
    - A conflict → `git revert --abort`, leave the branch as it is, and report the whole list as not ready, with the reason.
    - It comes back later → `git revert` the reverts first. Git sees its old commits as merged already, so a second merge alone brings nothing back.
 4. ContextQA, once, on this commit ([cases.md](cases.md)): one case for each ready item that has a screen, the thing that would hurt most if it broke. Over the credit limit → the most harmful ones first, and
-   name the rest.
+   name the rest. A ready item without a case gets its reason on the receipt: no screen, over the limit, or ContextQA can't open it.
 
 An item is `ready` only when it passed here, on the final commit. What passed earlier in the run doesn't count.
 
@@ -73,15 +80,21 @@ An item is `ready` only when it passed here, on the final commit. What passed ea
 
 ```
 <n> of <n> ready on <release branch>, commit <full SHA>. Nothing is released.
-Ready:          <item> - <what the user sees now> (cases <ids>)
+Ready:          <item> - <what the user sees now> (cases <ids> | no case: <why>)
 Needs a person: <item> - <the question>
 Not done:       <item> - <why>
 I assumed:      <item> - <choice> | nothing
 Look at this first: <risky items the list asked for> | nothing
+Real server:    <address, what was walked through, on which commit> | never: <why>
 Not checked:    <what, and why> | nothing
 Checks on this commit: <n> tests passed, second look <n> of <n>, ContextQA <n> of <n> (<links>)
 Cost: about <n> credits, <n> minutes
 ```
+
+0 ContextQA cases on the whole list → the first line says so: "ContextQA checked nothing, because <why>".
+
+**Pull requests.** One for the release branch is the default. The user wants one for each item → the next one starts from the base after the one before it is merged. When they are stacked and the team squashes on merge, every later one shows conflicts that
+are not real: after each merge, merge the base into the next branch and push, before anybody looks at it.
 
 The user answers a question later → that item starts again from the same release branch, and section 4 runs again.
 

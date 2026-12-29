@@ -2,7 +2,7 @@
 
 The rule holds on every path: a result counts only for the build it ran on, and evidence for a candidate is not a release approval. The two **files** below are
 written in three situations: `evidence.files` is on (the "controlled release" profile), full testing, and the release check. Otherwise the full commit,
-case ids and run links in the 8-line receipt carry the same facts.
+case ids and run links in the receipt carry the same facts.
 
 ## Infrastructure retries
 

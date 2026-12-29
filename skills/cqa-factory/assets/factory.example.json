@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "start": "when_asked",
   "mcp_server": "contextqa",
   "workspace": "My App",
   "environment": {
@@ -9,7 +10,8 @@
     "auth_profile_id": null,
     "sign_in_case_id": null,
     "services": [],
-    "logs": null
+    "logs": null,
+    "database": null
   },
   "tracker": {
     "kind": "linear",
@@ -60,6 +62,14 @@
     "pr_impact": false,
     "scorecard": true
   },
+  "coverage": {
+    "screens": "auto",
+    "apis": "auto",
+    "database": "auto",
+    "services": "auto",
+    "logs": "auto",
+    "late_work": "auto"
+  },
   "evidence": {
     "proof_page": false,
     "files": false
@@ -69,11 +79,18 @@
     "tests": "ask",
     "push_and_pr": "ask",
     "ticket_write": "ask",
-    "env_change": "ask"
+    "env_change": "ask",
+    "design_decisions": "ask"
   },
   "testing": {
     "mode": "standard",
     "phases": null
+  },
+  "release": {
+    "ready_probe": null,
+    "ready_interval_minutes": 5,
+    "ready_timeout_minutes": 120,
+    "start_when_live": "ask"
   },
   "credits": {
     "ceiling_per_session": 100,

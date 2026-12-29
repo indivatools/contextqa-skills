@@ -6,7 +6,7 @@ description: Finish a factory run - re-run every finished item's ContextQA tests
 # Release check and scorecard
 
 A person decides to release. This skill gives them the evidence and a recommendation. Options:
-`steps.scorecard`, `environment.*`, `testing.*`, credit ceiling.
+`steps.scorecard`, `environment.*`, `testing.*`, `release.*`, credit ceiling.
 
 ## 1. Release check
 
@@ -19,6 +19,7 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
    With `tunnel`, check out `git.base_branch` and rebuild in an appropriate worktree. Check the
    served deployment revision against the intended release SHA before executing. Missing, stale or
    changed deployment evidence holds the release verdict. Keep candidate and release results separate.
+   **Merged is not live.** Wait for it with `scripts/wait-live.cjs` (section 1a) before the first run.
 2. A standard item's commit and case ids are in `receipt.md` in the run folder. Read it, and never change it: it is
    about the candidate, this check is about the release. Count the cases: every test of every `done` item (`ready` in a list run, with its case ids on the
    "Ready" lines and on the board in `backlog.md`), plus each fixed bug's regression test. In full
@@ -27,10 +28,29 @@ the end of a factory run with nothing merged → write the scorecard with "Relea
    backlog order, and list what did not run.
 3. Run them once (`cqa-run-and-verify`, section 2). No fix loop here: a failure on the base branch is
    reported, not fixed.
+   - **A case with a database step** does not run where the release environment is production: `blocked: database step, not run on production`. On another environment, first check that the step's
+     `environmentId` and connection belong to the environment under test: another database gives a wrong answer.
    - AI steps the factory run already set to re-check need no new call (the run folder's `recheck.json` lists them).
    - Put the bug regression tests in the same run as the feature tests, so they run side by side:
      start them together (the plan, then each `execute_test_case`) when `limits.parallel_runs` allows,
      instead of one after the other.
+
+## 1a. Is the merged build live?
+
+Running the tests on the old build gives a wrong answer that looks right. So:
+
+1. For each item write one entry to `<run folder>/live-items.json`: `item`, `url`, and `commit` or `text`.
+   - `commit`: the **merge commit**, not the branch's. Teams that squash get a new one: `gh pr view <number> --json mergeCommit`. The full SHA. Best with `release.ready_probe` or an address that answers with
+     the version of the running build and nothing else.
+   - `release.ready_probe` is a command, not an address → the script can't use it: run it yourself, at the same interval and time limit. It must ask the **running environment**. Never git, the pull request or the
+     pipeline: they say what was merged, not what is served.
+   - `text`: from the item's `live.json` or the live marker in its run folder. None there → choose one now from the diff: a text or an answer that only the new build gives. Never "the page opens".
+2. Start it in the background, and go on when it ends:
+   `node <this skill's folder>/scripts/wait-live.cjs <run folder>/live-items.json --interval-minutes <release.ready_interval_minutes> --timeout-minutes <release.ready_timeout_minutes>`.
+   It only looks, never signs in, and prints when each item went live. `release.start_when_live` `ask` → tell the user when it is live and wait for the "go"; `auto` → start, within the credit limits.
+3. Not live in time → "merged build not live on <environment> after <time>: <what it serves>". No tests are run, and every required test is `blocked`.
+   A sign-in in front of the address, or a text that only shows after a click → open it in the browser with the test user instead, and say that you looked by hand.
+4. Items that went live at different times get their own time in the scorecard. A deployment that changes during the run → look again after it; another build → the results are void.
 
 ## 2. Scorecard
 
@@ -101,11 +121,13 @@ One row per item:
 | Full-mode phases | per phase: passed / failed / blocked / excluded / not applicable, with browser or screen size and run link or reason. Standard mode: `excluded (standard mode)` |
 | Checks | per check in `quality`: passed / failed / blocked / excluded, with the command and commit (from `checks.md`), or the PR link for Sonar. New problems only; name the old ones on the base branch in one line. `advise` results are shown and do not count |
 | Bug | failed before the fix for the reported reason (step and input it created)? passed after? Which inputs from the report were not tried. The times: verdict, cause named, first code change. A code change before the verdict is said in plain words |
-| PR impact | impacted count, passed / failed / blocked; "nothing to run"; "excluded" when off. A capped or cut-short result is "partial (<n> of <m> analysed or run)", never "0 impacted" or "safe" |
-| Release check | passed / failed / blocked, or "not run yet" before the merge, with served release SHA and result IDs |
+| Areas | screens, APIs, database, services, logs, late work: ok / not touched / not checked (why) / off (setting) |
+| Decisions | choices the agent made by itself (`approvals.design_decisions` `auto`): "<this> over <that>, because <why>", or none |
+| PR impact | impacted count, passed / failed / blocked; "nothing to run"; "not checked" when no tests were searched; "excluded" when off. A capped or cut-short result is "partial (<n> of <m> analysed or run)", never "0 impacted" or "safe" |
+| Release check | passed / failed / blocked, or "not run yet" before the merge, with served release SHA, when it went live, and result IDs |
 | Rounds | fix rounds used; test data repairs (from `test-repairs.md`), each with its evidence |
 | Time | start to end of the item |
-| Credits | estimate from the ledger; real figure from this run's own `usage` rows if the owner could read it (never the org-wide `summary`) |
+| Credits | "<n>, read from ContextQA": the sum of this run's own `usage` rows (never the org-wide `summary`). They can't be read → "about <n>, estimate" from the ledger. Never mix the two in one number |
 | Status | done / needs human / skipped, with the reason |
 | Recommendation | GO or NO-GO for this item, with the reason |
 | Evidence | ContextQA result links |
@@ -127,9 +149,10 @@ Always add this section. Name what was not checked, for example:
   tablet screen sizes, API checks), and that a run "with full testing" adds them;
 - in full mode: phases dropped for this run, or not applicable to an item, each with the reason;
 - always, because ContextQA's MCP server cannot run them: accessibility, page speed and performance,
-  load, security (OWASP Top 10), database contents, real phones and native mobile apps (the list and
+  load, security (OWASP Top 10), real phones and native mobile apps (the list and
   reasons are in `references/testing-modes.md` of the `cqa-factory` skill);
 - checks the repo does not have, or set to `off` or `advise`;
+- areas that were touched and not checked (database, services, logs, late work), each with the reason, and the ones the user switched off;
 - inputs from a bug report that were not tried, and a bug reproduced in another place than reported;
 - items stopped by the credit ceiling or the round limit;
 - results that are estimates (credits for non-owners);
