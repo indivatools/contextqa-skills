@@ -299,6 +299,9 @@ misconfigured.
 [`examples/ai-software-factory`](examples/ai-software-factory/): the setup, prompts and a sample review from the
 AI Software Factory video series.
 
+- [Runnable staging release-gate lab](https://github.com/indivatools/contextqa-ci/blob/190f9f0fc886b03c82a4deb76d36ebe401abba25/docs/devrel/README.md) shows which CI outcomes should block promotion.
+- [Spec to tested release walkthrough](https://contextqa.com/ai-software-factory/spec-to-tested-release/?utm_source=github&utm_medium=developer_docs&utm_campaign=contextqa_devrel_2026q4&utm_content=skills_factory_walkthrough) traces a change from acceptance criteria through an evidence-backed review.
+
 ## Issues, contributions, ideas
 
 - Issues and feature requests:
