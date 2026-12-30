@@ -188,21 +188,25 @@ running app, and is told never to change the code.
 ## What the MCP server's tools can do
 
 This plugin connects your agent to the hosted ContextQA MCP server
-(`https://mcp.contextqa.com/mcp`). It acts only in the ContextQA organisation you
-sign in to, with your own permissions. Besides reading, its tools can:
+(`https://mcp.contextqa.com/mcp`). It works in the ContextQA organisation you
+sign in to, with your own permissions, and reaches outside it only in the ways
+listed here. Besides reading, its tools can:
 
-- **Create, change and delete** things in your ContextQA workspace: test cases
-  and their steps, suites, plans, folders, environments and their variables,
-  test data, global variables, elements and screens, uploaded files, sign-in
-  (auth) profiles, requirements, and organisation settings.
+- **Create, change and delete** test cases and their steps, suites, plans,
+  folders, environment variables, test data, global variables, elements and
+  sign-in (auth) profiles.
+- **Create or change, with no delete:** environments, screens, knowledge bases,
+  and organisation and workspace settings. They can upload files, and accept or
+  discard the test cases generated from a requirement.
 - **Run work that spends credits:** test cases and plans, re-runs, crawls of your
   app, AI test generation, bug reproductions, PR impact runs and live debug
   sessions in a cloud browser against the app under test. They can also stop a
   run in progress.
 - **Send messages:** invite people to your organisation by email
   (`manage_onboarding`, action `invite_team`), email a run report to the
-  addresses you give (`create_test_plan`), and post run notifications to the
-  Slack channel or email list you set (`manage_notifications`).
+  addresses you give (`create_test_plan`), set who gets the weekly report email
+  (`manage_workspace_settings`), and choose the Slack channel that run
+  notifications go to (`manage_notifications`).
 - **Change access:** connect or disconnect your Linear, Jira, GitHub, GitLab or
   Slack account (`manage_integrations`), and change organisation settings
   (`manage_organization_settings`).
@@ -221,14 +225,22 @@ sign in to, with your own permissions. Besides reading, its tools can:
     comment text for you or your agent to post.
 - **Payments:** none. `get_credit_usage` only reads your credit balance and
   usage. No tool lists plans, returns a checkout, top-up or billing link, or
-  charges anything. `manage_credit_budget` sets or clears a spending cap on
-  your own connection; it moves no money.
-- **Secrets:** no tool accepts a password, API token or authenticator (TOTP)
-  key. When a test needs one, `get_secret_entry_link` returns the ContextQA
-  portal page where you enter it yourself; tests then refer to it by name.
+  charges anything. `manage_credit_budget` sets or clears a 24-hour cap on
+  the main paid starts of your own connection; its description lists the starts
+  it does not check. It moves no money.
+- **Secrets:** enter them yourself in the ContextQA portal.
+  `get_secret_entry_link` returns the page, and tests then refer to the value by
+  name. The tools refuse a value for a password-type field or a variable named
+  like a secret. They do not check other text: step text, and the headers and
+  body of an API step, are saved as written, so use a stored variable there and
+  never a literal password or token.
+- **Exports:** `export_test_case` and `export_test_case_bundle` redact known
+  secret fields, not a secret typed into other text, and `export_to_playwright`
+  returns the test login in plain text. Treat exports as sensitive.
 
-Every tool that deletes or overwrites is marked destructive in its MCP
-annotations, so an agent that confirms destructive actions asks you first.
+Tools that can delete or overwrite your ContextQA data are marked destructive in
+their MCP annotations. Whether your agent asks before it uses one depends on the
+agent and its settings.
 
 ## How to invoke
 

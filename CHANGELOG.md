@@ -5,6 +5,19 @@ guides. The MCP server's tools are served from `https://mcp.contextqa.com/mcp`
 and change on their own schedule; this file notes where the plugin's docs follow
 them.
 
+## 2.4.1 - 2026-12-30
+
+### Fixed
+- README "What the MCP server's tools can do" no longer says more than the
+  tools guarantee. It said no tool accepts a password, API token or TOTP key:
+  password-type fields and secret-named variables are refused, but step text and
+  the headers and body of an API step are saved as written. It also names what
+  has no delete, what exports leave unredacted, what the credit cap covers, and
+  that the agent's own settings decide whether it asks before a destructive tool.
+- Skills: the same correction in `contextqa`, `cqa-environments` and
+  `cqa-bug-hunter`, and `contextqa` no longer asks for three calls at the start
+  of every session.
+
 ## 2.4.0 - 2026-12-29
 
 ### Changed

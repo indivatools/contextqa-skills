@@ -63,7 +63,8 @@ manage_environment(action="set_default", environment_id=N)
 get_secret_entry_link(kind="environment_variable", environment_id=N, name="password")
 ```
 
-The MCP refuses secret values. Give the user the link and steps that
+The MCP refuses a value for a password-type variable or one named like a secret; a
+secret under another name is stored in clear. Give the user the link and steps that
 `get_secret_entry_link` returns: they add the `password` variable in the
 portal, and steps refer to it as `*|password|`.
 
@@ -155,8 +156,7 @@ explicitly, never silently:
 1. **Warn** that the credential will be used to log into the app under test.
 2. **Get explicit permission.**
 3. **Confirm it is not production** and there are no billing consequences.
-4. **Never ask for the password in the chat.** No ContextQA tool accepts one.
-   Call `get_secret_entry_link` and give the user its link and steps; they
+4. **Never ask for the password in the chat.** Call `get_secret_entry_link` and give the user its link and steps; they
    enter the value in the portal, and steps refer to it by name. Never put it
    in step text, a file or the transcript. Filter `password` / `token` /
    `authorization` / `bearer` / `apikey` / `cookie` out of anything you print.
